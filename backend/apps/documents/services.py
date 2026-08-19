@@ -1,6 +1,7 @@
 import os
 import hashlib
 import io
+import base64
 from datetime import datetime
 from django.utils import timezone
 from django.core.files.base import ContentFile
@@ -8,7 +9,7 @@ from django.conf import settings
 from reportlab.lib.pagesizes import letter, A4
 from reportlab.lib import colors
 from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
-from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, HRFlowable, KeepTogether
+from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, HRFlowable, KeepTogether, Image as RLImage
 from apps.audit.services import AuditService
 from apps.audit.models import AuditAction
 
@@ -148,9 +149,6 @@ class DocumentService:
             # Check if handwritten signature image exists
             if sig.status == "SIGNED" and sig.signature_image:
                 try:
-                    import base64
-                    import io
-                    from reportlab.platypus import Image as RLImage
                     # Strip data URL prefix if present
                     img_data = sig.signature_image
                     if ',' in img_data:
