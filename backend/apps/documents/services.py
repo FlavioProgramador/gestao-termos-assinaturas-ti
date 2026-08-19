@@ -143,6 +143,25 @@ class DocumentService:
             status_color = "#286438" if sig.status == "SIGNED" else "#ba1a1a"
             status_text = "ASSINADO DIGITALMENTE" if sig.status == "SIGNED" else "PENDENTE"
 
+            cell_flowables = []
+
+            # Check if handwritten signature image exists
+            if sig.status == "SIGNED" and sig.signature_image:
+                try:
+                    import base64
+                    import io
+                    from reportlab.platypus import Image as RLImage
+                    # Strip data URL prefix if present
+                    img_data = sig.signature_image
+                    if ',' in img_data:
+                        img_data = img_data.split(',', 1)[1]
+                    img_bytes = base64.b64decode(img_data)
+                    rl_img = RLImage(io.BytesIO(img_bytes), width=120, height=35)
+                    cell_flowables.append(rl_img)
+                    cell_flowables.append(Spacer(1, 2))
+                except Exception as img_err:
+                    pass
+
             sig_html = f"""
             <b>{sig.get_signer_role_display().upper()}</b><br/>
             <b>Nome:</b> {sig.signer_name}<br/>
@@ -151,7 +170,8 @@ class DocumentService:
             <b>Data/Hora:</b> {signed_time_str}<br/>
             <b>Status:</b> <font color="{status_color}"><b>{status_text}</b></font>
             """
-            sig_cells.append(Paragraph(sig_html, signature_detail_style))
+            cell_flowables.append(Paragraph(sig_html, signature_detail_style))
+            sig_cells.append(cell_flowables)
 
         # Arrange signatures in 2 or 3 columns
         if len(sig_cells) == 3:
