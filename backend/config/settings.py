@@ -148,3 +148,16 @@ CORS_ALLOW_HEADERS = [
     'x-user-role',
     'x-user-id',
 ]
+
+# ==============================================================================
+# SHAREPOINT / MICROSOFT GRAPH API CONFIGURATION
+# ==============================================================================
+SHAREPOINT_TENANT_ID = os.getenv('SHAREPOINT_TENANT_ID', '')
+SHAREPOINT_CLIENT_ID = os.getenv('SHAREPOINT_CLIENT_ID', '')
+SHAREPOINT_CLIENT_SECRET = os.getenv('SHAREPOINT_CLIENT_SECRET', '')
+SHAREPOINT_SITE_URL = os.getenv('SHAREPOINT_SITE_URL', 'https://dressto.sharepoint.com/sites/TI')
+SHAREPOINT_DRIVE_NAME = os.getenv('SHAREPOINT_DRIVE_NAME', 'Documentos')
+SHAREPOINT_FOLDER_PATH = os.getenv('SHAREPOINT_FOLDER_PATH', 'INVENTÁRIOS/Termos/Termos Assinados')
+SHAREPOINT_ENABLED = bool(SHAREPOINT_TENANT_ID and SHAREPOINT_CLIENT_ID and SHAREPOINT_CLIENT_SECRET)
+
+
