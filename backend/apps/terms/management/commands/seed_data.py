@@ -135,10 +135,12 @@ class Command(BaseCommand):
 
         # 2. Templates
         t1, _ = Template.objects.get_or_create(
-            slug='termo-responsabilidade-equipamentos',
+            slug='termo-responsabilidade-definitivo-notebook',
             defaults={
-                'name': 'Termo de Responsabilidade – Entrega de Equipamentos',
-                'description': 'Termo padrão para entrega de notebooks, desktops e periféricos corporativos para novos colaboradores ou renovação de parque.',
+                'name': 'Termo de Responsabilidade – Definitivo Notebook',
+                'category': 'Notebooks',
+                'sharepoint_folder': 'Notebooks',
+                'description': 'Termo padrão para entrega de notebooks e acessórios para colaboradores.',
                 'content': EQUIPMENT_RESPONSIBILITY_TEXT,
                 'version': '1.0',
                 'is_active': True
@@ -146,21 +148,38 @@ class Command(BaseCommand):
         )
 
         t2, _ = Template.objects.get_or_create(
-            slug='termo-emprestimo-equipamentos',
+            slug='termo-responsabilidade-definitivo-celular',
             defaults={
-                'name': 'Termo de Empréstimo de Equipamentos',
-                'description': 'Utilizado para cessão temporária de ativos (ex: viagens, projetos temporários, equipamentos reserva).',
-                'content': LOAN_TERM_TEXT,
+                'name': 'Termo de Responsabilidade – Definitivo Celular',
+                'category': 'Celulares',
+                'sharepoint_folder': 'Celulares',
+                'description': 'Termo para entrega de smartphones e chips corporativos.',
+                'content': EQUIPMENT_RESPONSIBILITY_TEXT,
                 'version': '1.0',
                 'is_active': True
             }
         )
 
         t3, _ = Template.objects.get_or_create(
+            slug='termo-responsabilidade-emprestimo',
+            defaults={
+                'name': 'Termo de Responsabilidade – Empréstimo',
+                'category': 'Empréstimos',
+                'sharepoint_folder': 'Empréstimos',
+                'description': 'Utilizado para cessão temporária de ativos (viagens, eventos, equipamentos reserva).',
+                'content': LOAN_TERM_TEXT,
+                'version': '1.0',
+                'is_active': True
+            }
+        )
+
+        t4, _ = Template.objects.get_or_create(
             slug='termo-devolucao-equipamentos',
             defaults={
                 'name': 'Termo de Devolução de Equipamentos',
-                'description': 'Comprovante oficial de devolução de ativos de TI no encerramento de vínculo ou substituição de equipamento.',
+                'category': 'Outros',
+                'sharepoint_folder': 'Devoluções',
+                'description': 'Comprovante oficial de devolução de ativos de TI no encerramento de vínculo ou substituição.',
                 'content': RETURN_TERM_TEXT,
                 'version': '1.0',
                 'is_active': True

@@ -5,7 +5,7 @@ class TemplateSerializer(serializers.ModelSerializer):
     class Meta:
         model = Template
         fields = [
-            'id', 'name', 'slug', 'description', 'content',
+            'id', 'name', 'slug', 'category', 'sharepoint_folder', 'description', 'content',
             'version', 'is_active', 'created_at', 'updated_at'
         ]
 
