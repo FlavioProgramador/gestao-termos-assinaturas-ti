@@ -85,9 +85,14 @@ class SharePointService:
     @staticmethod
     def resolve_destination_folder(term) -> str:
         """
-        Determines the destination folder in SharePoint based on template category:
-        Base: INVENTÁRIOS/Termos/Termos Assinados
-        Subfolders: /Notebooks, /Celulares, /Empréstimos, /Outros
+        Determines the destination folder in SharePoint based on template category and equipment:
+        Base: INVENTÁRIOS/Termos/Termos Assinados (or configured base)
+        Subfolders:
+         - /Notebooks
+         - /Celulares
+         - /Empréstimos/Notebooks
+         - /Empréstimos/Celulares
+         - /Devoluções
         """
         base_folder = getattr(settings, 'SHAREPOINT_FOLDER_PATH', 'INVENTÁRIOS/Termos/Termos Assinados').strip('/')
 
@@ -103,8 +108,24 @@ class SharePointService:
                     subfolder = "Empréstimos"
                 elif "NOTEBOOK" in name_upper or "DESKTOP" in name_upper:
                     subfolder = "Notebooks"
+                elif "DEVOLUÇÃO" in name_upper or "DEVOLUCAO" in name_upper:
+                    subfolder = "Devoluções"
                 else:
                     subfolder = "Outros"
+
+        # Handle categorized subfolders inside Empréstimos
+        if subfolder in ("Empréstimos", "Emprestimos"):
+            name_upper = (term.template.name if (hasattr(term, 'template') and term.template) else "").upper()
+            content_upper = (term.rendered_content_snapshot or "").upper()
+            fields_text = ""
+            if hasattr(term, 'pk') and term.pk and hasattr(term, 'data_fields'):
+                fields_text = " ".join([f"{f.field_name} {f.field_value}".upper() for f in term.data_fields.all()])
+            combined = f"{name_upper} {content_upper} {fields_text}"
+
+            if any(k in combined for k in ["CELULAR", "SMARTPHONE", "IPHONE", "SAMSUNG", "GALAXY", "CHIP"]):
+                subfolder = "Empréstimos/Celulares"
+            else:
+                subfolder = "Empréstimos/Notebooks"
 
         return f"{base_folder}/{subfolder}".strip('/')
 
