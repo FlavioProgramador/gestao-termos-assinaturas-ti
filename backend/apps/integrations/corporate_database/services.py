@@ -48,13 +48,13 @@ CORPORATE_EMPLOYEES_DIRECTORY = [
     {
         "external_id": "EMP-00104",
         "registration_id": "107119",
-        "name": "Rodrigo Ramos Carvalho",
+        "name": "TI",
         "cpf": "456.789.012-33",
         "position": "Analista Financeiro Júnior",
         "department": "Financeiro & Controladoria",
-        "email": "rodrigo.carvalho@empresa.com.br",
+        "email": "ti@dressto.com.br",
         "manager_name": "Fernanda Ribeiro Alves",
-        "manager_email": "fernanda.alves@empresa.com.br",
+        "manager_email": "fernanda.alves@dressto.com.br",
         "manager_position": "Coordenadora Financeira",
         "admission_date": "2025-06-12",
         "status": "ATIVO"
