@@ -9,7 +9,7 @@ export default function LoginPage() {
   const router = useRouter();
 
   const [email, setEmail] = useState('ti.termos@dressto.com.br');
-  const [password, setPassword] = useState('Dress2026$');
+  const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 

@@ -120,7 +120,9 @@ class Command(BaseCommand):
             }
         )
         if created:
-            admin_user.set_password('Dress2026$')
+            import os
+            initial_pwd = os.getenv('ADMIN_INITIAL_PASSWORD', 'changeme')
+            admin_user.set_password(initial_pwd)
             admin_user.save()
 
         self.stdout.write(self.style.SUCCESS("[OK] Usuario administrador criado com sucesso."))
