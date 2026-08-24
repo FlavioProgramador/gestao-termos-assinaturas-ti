@@ -11,7 +11,7 @@ class SGTAWorkflowTests(TestCase):
     def setUp(self):
         self.ti_user = User.objects.create_user(
             username='admin',
-            email='admin@empresa.com.br',
+            email='ti.termos@dressto.com.br',
             role=UserRole.TI_ADMIN,
             first_name='TI',
             last_name=''
