@@ -5,7 +5,7 @@ import { useAuth } from '@/context/AuthContext';
 import { useRouter } from 'next/navigation';
 
 export const TopAppBar: React.FC = () => {
-  const { currentUser, users, switchUser } = useAuth();
+  const { currentUser } = useAuth();
   const [search, setSearch] = useState('');
   const router = useRouter();
 
@@ -68,37 +68,6 @@ export const TopAppBar: React.FC = () => {
 
       {/* Right: Actions & Fast Role Switcher */}
       <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
-        {/* Fast Role / User Switcher for QA & Demonstration */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <span
-            className="material-symbols-outlined"
-            style={{ color: 'var(--color-primary)', fontSize: '18px' }}
-            title="Alternar Perfil Ativo"
-          >
-            switch_account
-          </span>
-          <select
-            value={currentUser?.id || ''}
-            onChange={(e) => switchUser(Number(e.target.value))}
-            style={{
-              padding: '6px 12px',
-              fontSize: '12px',
-              fontWeight: 600,
-              backgroundColor: 'var(--color-surface-container)',
-              border: '1px solid var(--color-outline-variant)',
-              borderRadius: 'var(--radius-full)',
-              color: 'var(--color-on-surface)',
-              cursor: 'pointer',
-              outline: 'none',
-            }}
-          >
-            {users.map((u) => (
-              <option key={u.id} value={u.id}>
-                {u.full_name} ({u.role_display})
-              </option>
-            ))}
-          </select>
-        </div>
 
         {/* Notification Icon */}
         <button

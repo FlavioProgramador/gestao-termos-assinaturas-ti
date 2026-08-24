@@ -3,14 +3,12 @@ from django.db import models
 
 class UserRole(models.TextChoices):
     TI_ADMIN = 'TI_ADMIN', 'TI / Administrador'
-    EMPLOYEE = 'EMPLOYEE', 'Colaborador'
-    MANAGER = 'MANAGER', 'Gestor'
 
 class User(AbstractUser):
     role = models.CharField(
         max_length=20,
         choices=UserRole.choices,
-        default=UserRole.EMPLOYEE,
+        default=UserRole.TI_ADMIN,
         help_text="Perfil de acesso no SGTA"
     )
     cpf = models.CharField(max_length=14, blank=True, null=True, help_text="CPF formatado: 000.000.000-00")

@@ -1,4 +1,4 @@
-export type UserRole = 'TI_ADMIN' | 'EMPLOYEE' | 'MANAGER';
+export type UserRole = 'TI_ADMIN';
 
 export interface User {
   id: number;

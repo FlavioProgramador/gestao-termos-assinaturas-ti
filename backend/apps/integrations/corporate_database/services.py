@@ -11,7 +11,7 @@ CORPORATE_EMPLOYEES_DIRECTORY = [
         "position": "Analista de Operações Pleno",
         "department": "Operações & Logística",
         "email": "sarah.franca@empresa.com.br",
-        "manager_name": "Carlos Eduardo Lima",
+        "manager_name": "João Silva",
         "manager_email": "carlos.lima@empresa.com.br",
         "manager_position": "Gerente de Operações",
         "admission_date": "2023-04-10",

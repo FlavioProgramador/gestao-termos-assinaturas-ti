@@ -46,22 +46,8 @@ class ApiService {
   }
 
   // Users & Auth
-  async getUsers(): Promise<User[]> {
-    const res = await this.request<{ results?: User[] } | User[]>('/auth/users/');
-    return Array.isArray(res) ? res : (res.results || []);
-  }
-
   async getCurrentUser(): Promise<User> {
     return this.request<User>('/auth/users/me/');
-  }
-
-  async switchUser(userId: number): Promise<User> {
-    const user = await this.request<User>('/auth/users/switch_user/', {
-      method: 'POST',
-      body: JSON.stringify({ user_id: userId }),
-    });
-    this.setUserContext(user.id, user.role);
-    return user;
   }
 
   // Templates

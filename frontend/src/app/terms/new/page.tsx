@@ -463,7 +463,7 @@ export default function NewTermWizardPage() {
                 className="form-input"
                 value={employeeData.manager_name}
                 onChange={(e) => setEmployeeData({ ...employeeData, manager_name: e.target.value })}
-                placeholder="Ex: Carlos Eduardo Lima"
+                placeholder="Ex: João Silva"
               />
             </div>
           </div>

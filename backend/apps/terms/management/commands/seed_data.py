@@ -68,15 +68,12 @@ class Command(BaseCommand):
 
         # 1. Users
         admin_user, _ = User.objects.get_or_create(
-            username='admin.ti',
+            username='admin',
             defaults={
-                'email': 'admin.ti@empresa.com.br',
-                'first_name': 'Carlos',
-                'last_name': 'Administrador TI',
+                'email': 'admin@empresa.com.br',
+                'first_name': 'TI',
+                'last_name': '',
                 'role': UserRole.TI_ADMIN,
-                'cpf': '000.111.222-33',
-                'position': 'Coordenador de Infraestrutura de TI',
-                'department': 'Tecnologia da Informação',
                 'is_staff': True,
                 'is_superuser': True
             }
@@ -84,54 +81,7 @@ class Command(BaseCommand):
         admin_user.set_password('admin123')
         admin_user.save()
 
-        manager_user, _ = User.objects.get_or_create(
-            username='carlos.lima',
-            defaults={
-                'email': 'carlos.lima@empresa.com.br',
-                'first_name': 'Carlos Eduardo',
-                'last_name': 'Lima',
-                'role': UserRole.MANAGER,
-                'cpf': '999.888.777-66',
-                'position': 'Gerente de Operações',
-                'department': 'Operações & Logística'
-            }
-        )
-        manager_user.set_password('gestor123')
-        manager_user.save()
-
-        employee_user, _ = User.objects.get_or_create(
-            username='sarah.franca',
-            defaults={
-                'email': 'sarah.franca@empresa.com.br',
-                'first_name': 'Sarah da Silva',
-                'last_name': 'França',
-                'role': UserRole.EMPLOYEE,
-                'cpf': '123.456.789-00',
-                'position': 'Analista de Operações Pleno',
-                'department': 'Operações & Logística',
-                'manager': manager_user
-            }
-        )
-        employee_user.set_password('colab123')
-        employee_user.save()
-
-        dev_user, _ = User.objects.get_or_create(
-            username='lucas.mendonca',
-            defaults={
-                'email': 'lucas.mendonca@empresa.com.br',
-                'first_name': 'Lucas Gabriel',
-                'last_name': 'Mendonça',
-                'role': UserRole.EMPLOYEE,
-                'cpf': '234.567.890-11',
-                'position': 'Desenvolvedor Backend Sênior',
-                'department': 'Tecnologia & Inovação',
-                'manager': manager_user
-            }
-        )
-        dev_user.set_password('colab123')
-        dev_user.save()
-
-        self.stdout.write(self.style.SUCCESS("[OK] Usuarios criados com sucesso."))
+        self.stdout.write(self.style.SUCCESS("[OK] Usuario administrador criado com sucesso."))
 
         # 2. Templates
         t1, _ = Template.objects.get_or_create(

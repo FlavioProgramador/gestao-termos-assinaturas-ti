@@ -10,25 +10,11 @@ from apps.signatures.services import SignatureService
 class SGTAWorkflowTests(TestCase):
     def setUp(self):
         self.ti_user = User.objects.create_user(
-            username='admin.ti',
-            email='ti@empresa.com.br',
+            username='admin',
+            email='admin@empresa.com.br',
             role=UserRole.TI_ADMIN,
-            first_name='Admin',
-            last_name='TI'
-        )
-        self.manager_user = User.objects.create_user(
-            username='gestor.carlos',
-            email='carlos@empresa.com.br',
-            role=UserRole.MANAGER,
-            first_name='Carlos',
-            last_name='Lima'
-        )
-        self.employee_user = User.objects.create_user(
-            username='sarah.colab',
-            email='sarah@empresa.com.br',
-            role=UserRole.EMPLOYEE,
-            first_name='Sarah',
-            last_name='França'
+            first_name='TI',
+            last_name=''
         )
         self.template = Template.objects.create(
             name='Termo de Responsabilidade',
@@ -96,20 +82,20 @@ class SGTAWorkflowTests(TestCase):
 
         # TI tries to sign prematurely -> MUST FAIL
         with self.assertRaises(ValueError):
-            SignatureService.sign_term(term.id, SignerRole.IT, self.ti_user)
+            SignatureService.sign_term(term.id, SignerRole.IT, user=self.ti_user)
 
-        # Manager signs first
-        mgr_sig = SignatureService.sign_term(term.id, SignerRole.MANAGER, self.manager_user)
+        # Manager signs first (sem user account)
+        mgr_sig = SignatureService.sign_term(term.id, SignerRole.MANAGER, user=None)
         self.assertEqual(mgr_sig.status, SignatureStatus.SIGNED)
         term.refresh_from_db()
         self.assertEqual(term.status, TermStatus.PENDING_SIGNATURES) # Still waiting employee
 
         # TI tries to sign while Employee is still pending -> MUST FAIL
         with self.assertRaises(ValueError):
-            SignatureService.sign_term(term.id, SignerRole.IT, self.ti_user)
+            SignatureService.sign_term(term.id, SignerRole.IT, user=self.ti_user)
 
-        # Employee signs second -> UNLOCKS TI
-        emp_sig = SignatureService.sign_term(term.id, SignerRole.EMPLOYEE, self.employee_user)
+        # Employee signs second -> UNLOCKS TI (sem user account)
+        emp_sig = SignatureService.sign_term(term.id, SignerRole.EMPLOYEE, user=None)
         self.assertEqual(emp_sig.status, SignatureStatus.SIGNED)
         term.refresh_from_db()
         self.assertEqual(term.status, TermStatus.PENDING_IT_SIGNATURE)
@@ -118,7 +104,7 @@ class SGTAWorkflowTests(TestCase):
         self.assertEqual(it_sig.status, SignatureStatus.PENDING)
 
         # TI signs last -> COMPLETED + PDF + HASH
-        final_sig = SignatureService.sign_term(term.id, SignerRole.IT, self.ti_user)
+        final_sig = SignatureService.sign_term(term.id, SignerRole.IT, user=self.ti_user)
         self.assertEqual(final_sig.status, SignatureStatus.SIGNED)
         term.refresh_from_db()
         self.assertEqual(term.status, TermStatus.COMPLETED)
@@ -139,4 +125,4 @@ class SGTAWorkflowTests(TestCase):
 
         # Cannot sign cancelled term
         with self.assertRaises(ValueError):
-            SignatureService.sign_term(term.id, SignerRole.EMPLOYEE, self.employee_user)
+            SignatureService.sign_term(term.id, SignerRole.EMPLOYEE, user=None)
