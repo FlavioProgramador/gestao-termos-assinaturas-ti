@@ -5,7 +5,7 @@ import { useAuth } from '@/context/AuthContext';
 import { useRouter } from 'next/navigation';
 
 export const TopAppBar: React.FC = () => {
-  const { currentUser } = useAuth();
+  const { currentUser, logout } = useAuth();
   const [search, setSearch] = useState('');
   const router = useRouter();
 
@@ -95,23 +95,42 @@ export const TopAppBar: React.FC = () => {
           />
         </button>
 
-        {/* Profile Avatar */}
-        <div
-          style={{
-            width: '36px',
-            height: '36px',
-            borderRadius: '50%',
-            backgroundColor: 'var(--color-primary)',
-            color: 'var(--color-on-primary)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            fontWeight: 700,
-            fontSize: '14px',
-            boxShadow: 'var(--shadow-sm)',
-          }}
-        >
-          {currentUser?.first_name ? currentUser.first_name[0] : 'A'}
+        {/* Profile Avatar & Logout */}
+        <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+          <div
+            style={{
+              width: '36px',
+              height: '36px',
+              borderRadius: '50%',
+              backgroundColor: 'var(--color-primary)',
+              color: 'var(--color-on-primary)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              fontWeight: 700,
+              fontSize: '14px',
+              boxShadow: 'var(--shadow-sm)',
+            }}
+          >
+            {currentUser?.first_name ? currentUser.first_name[0] : 'A'}
+          </div>
+          
+          <button
+            onClick={logout}
+            className="btn-ghost"
+            style={{
+              padding: '6px',
+              borderRadius: 'var(--radius-sm)',
+              border: 'none',
+              cursor: 'pointer',
+              display: 'flex',
+              alignItems: 'center',
+              color: 'var(--color-error)',
+            }}
+            title="Sair"
+          >
+            <span className="material-symbols-outlined" style={{ fontSize: '20px' }}>logout</span>
+          </button>
         </div>
       </div>
     </header>

@@ -46,7 +46,32 @@ class ApiService {
   }
 
   // Users & Auth
+  async login(email: string, password: string):Promise<User> {
+    const user = await this.request<User>('/auth/users/login/', {
+      method: 'POST',
+      body: JSON.stringify({ email, password }),
+    });
+    this.setUserContext(user.id, user.role);
+    if (typeof window !== 'undefined') {
+      localStorage.setItem('sgta_user_id', String(user.id));
+    }
+    return user;
+  }
+
+  async logout(): Promise<void> {
+    this.setUserContext(0, '');
+    if (typeof window !== 'undefined') {
+      localStorage.removeItem('sgta_user_id');
+    }
+  }
+
   async getCurrentUser(): Promise<User> {
+    if (!this.currentUserId && typeof window !== 'undefined') {
+      const stored = localStorage.getItem('sgta_user_id');
+      if (stored) {
+        this.setUserContext(Number(stored), 'TI_ADMIN');
+      }
+    }
     return this.request<User>('/auth/users/me/');
   }
 

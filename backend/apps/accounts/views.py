@@ -25,7 +25,6 @@ class UserViewSet(viewsets.ModelViewSet):
 
     @action(detail=False, methods=['get'])
     def me(self, request):
-        # Support X-User-Id or session or fallback to first TI_ADMIN
         user_id = request.headers.get('X-User-Id')
         user = None
         if user_id:
@@ -36,13 +35,34 @@ class UserViewSet(viewsets.ModelViewSet):
         
         if not user and request.user.is_authenticated:
             user = request.user
-        
-        if not user:
-            user = UserModel.objects.filter(role=UserRole.TI_ADMIN).first() or UserModel.objects.first()
 
         if user:
             return Response(UserSerializer(user).data)
-        return Response({'detail': 'No active user found'}, status=status.HTTP_404_NOT_FOUND)
+        return Response({'detail': 'No active user found'}, status=status.HTTP_401_UNAUTHORIZED)
+
+    @action(detail=False, methods=['post'])
+    def login(self, request):
+        from django.contrib.auth import authenticate
+        email = request.data.get('email')
+        password = request.data.get('password')
+
+        if not email or not password:
+            return Response({'detail': 'Por favor, informe e-mail e senha.'}, status=status.HTTP_400_BAD_REQUEST)
+
+        # In Django, authenticate usually uses 'username' by default, 
+        # unless custom auth backend is set up for email. 
+        # We will manually find the user by email first to get the username.
+        try:
+            user_obj = UserModel.objects.get(email=email)
+            user = authenticate(username=user_obj.username, password=password)
+        except UserModel.DoesNotExist:
+            user = None
+
+        if user is not None:
+            login(request, user)
+            return Response(UserSerializer(user).data)
+        
+        return Response({'detail': 'Credenciais inválidas.'}, status=status.HTTP_401_UNAUTHORIZED)
 
     @action(detail=False, methods=['post'])
     def switch_user(self, request):

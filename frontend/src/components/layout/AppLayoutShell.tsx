@@ -10,6 +10,11 @@ export const AppLayoutShell: React.FC<{ children: React.ReactNode }> = ({ childr
 
   // If accessing direct signing page, render strictly isolated clean view with no system navigation
   const isSignPage = pathname?.startsWith('/sign');
+  const isLoginPage = pathname?.startsWith('/login');
+
+  if (isLoginPage) {
+    return <>{children}</>;
+  }
 
   if (isSignPage) {
     return (
