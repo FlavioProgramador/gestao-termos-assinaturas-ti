@@ -34,14 +34,7 @@ Declaro ainda ter ciência e concordar com as seguintes condições:
 
 Niterói, {{DATA}}.
 
-_____________________
-Assinatura do Usuário
-
-_____________________
-Assinatura do Gestor
-
-_____________________
-Assinatura do TI
+E, por estarem de acordo com as cláusulas deste instrumento, firmam as partes suas assinaturas eletrônicas.
 
 ANEXO I
 Descrição do Estado dos Aparelhos: Usados. Em excelente estado de conservação."""
@@ -112,7 +105,8 @@ A área de Tecnologia da Informação (TI) atesta o recebimento e a devolução 
 A equipe técnica realizou a verificação física e lógica do equipamento, dando plena quitação quanto à devolução do ativo patrimonial.
 
 Data da Devolução: {{DATA}}
-Firmam as partes a devolução."""
+
+E, por estarem de acordo com as cláusulas deste instrumento, firmam as partes suas assinaturas eletrônicas."""
 
 class Command(BaseCommand):
     help = 'Seeds initial users, templates and sample terms'
