@@ -58,8 +58,10 @@ class SharePointService:
         site_id = SharePointService.get_site_id(token, settings.SHAREPOINT_SITE_URL)
 
         # Clean folder path (e.g. "INVENTÁRIOS/Termos/Termos Assinados/Notebooks")
+        import urllib.parse
         folder_clean = target_folder.strip('/')
-        upload_url = f"https://graph.microsoft.com/v1.0/sites/{site_id}/drive/root:/{folder_clean}/{filename}:/content"
+        safe_path = urllib.parse.quote(f"/{folder_clean}/{filename}")
+        upload_url = f"https://graph.microsoft.com/v1.0/sites/{site_id}/drive/root:{safe_path}:/content"
 
         # Read file bytes from term.document_file
         if not term.document_file:

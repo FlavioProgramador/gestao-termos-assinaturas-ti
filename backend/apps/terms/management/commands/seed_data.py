@@ -72,20 +72,33 @@ Data de Emissão: {{DATA}}
 
 E, por estarem de acordo com as cláusulas deste instrumento, firmam as partes suas assinaturas eletrônicas."""
 
-LOAN_TERM_TEXT = """TERMO DE EMPRÉSTIMO TEMPORÁRIO DE EQUIPAMENTO DE TI
+LOAN_TERM_TEXT = """TERMO DE RESPONSABILIDADE
+– Entrega de Equipamentos –
 
-1. DO EMPRÉSTIMO TEMPORÁRIO
-A Empresa entrega temporariamente ao(à) colaborador(a) {{NOME}}, portador(a) do CPF {{CPF}}, ocupante do cargo {{CARGO}}, o seguinte equipamento:
-- Equipamento: {{MODELO}}
-- Número de Série: {{NUMERO_SERIE}}
-- Memória / Armazenamento: {{RAM}} / {{ARMAZENAMENTO}}
-- Identificação Patrimonial: {{ETIQUETA}}
+Eu, {{NOME}}, inscrito(a) no CPF sob o nº {{CPF}}, no cargo de {{CARGO}}, declaro ter recebido:
 
-2. DO PRAZO E CONDIÇÕES
-O presente empréstimo possui caráter temporário, devendo o equipamento ser restituído integralmente e em perfeito estado assim que cessada a necessidade de uso transitório ou mediante solicitação da área de TI.
+O equipamento citado na tabela presente na segunda página, para uso exclusivamente corporativo da empresa DRESS TO CLOTHING – BOUTIQUE LTDA. (Dress To) inscrita no CNPJ/MF sob o nº 14.012.554/0001-13, situada na Rodovia Amaral Peixoto nº 146, Baldeador – Niterói/RJ, CEP: 24.140-005.
+
+Declaro ainda ter ciência e concordar com as seguintes condições:
+
+1. O aparelho cedido pela Dress To deve ser utilizado ÚNICA e EXCLUSIVAMENTE a serviço da empresa.
+2. O colaborador, ao assinar esse termo, se responsabiliza pela conservação e segurança do aparelho.
+3. O usuário tem somente a PERMISSÃO de utilização do aparelho, tendo em vista ser colaborador e/ou prestador de serviços profissionais da empresa Dress To, e NÃO possui qualquer tipo de DIREITO sobre o aparelho, sendo totalmente PROÍBIDO alugar, vender e emprestar, seja para outro colaborador/prestador de serviços ou para terceiros.
+4. Ao fim de sua relação de trabalho ou de prestação de serviços com a Dress To, o usuário se compromete a devolver o equipamento em estado igual ao que lhe foi entregue no ato da assinatura deste termo, conforme foto no Anexo I deste instrumento, no mesmo dia em que for comunicado ou que comunique a sua desvinculação da empresa.
+5. É PROIBIDO o uso do aparelho para envio de mensagens de texto, uso de internet e ligações que não sejam relacionadas a empresa ou a serviços a serem prestados para a empresa, assim como a instalação e/ou desinstalação de aplicativos, que deverão ser solicitados, previamente, ao Departamento de TI.
+
+6. Se, sob os cuidados do colaborador, o equipamento for danificado ou inutilizado por mau uso, negligência, descuido ou extravio, será debitado no CENTRO DE CUSTO do colaborador responsável pelo aparelho o valor de um equipamento semelhante ou da mesma marca, e apurada culpa exclusiva do colaborador ou prestador de serviços ao utilizar o aparelho de forma indevida ou em local inapropriado, este deverá ressarcir à Dress To em até 50% do valor do equipamento.
+
+7. Em casos de furto ou roubo, o colaborador deverá realizar o Boletim de Ocorrência em até 05 (cinco) dias e comunicar ao Departamento de TI.
 
 Data de Emissão: {{DATA}}
-Firmam o presente termo."""
+
+E, por estarem de acordo com as cláusulas deste instrumento, firmam as partes suas assinaturas eletrônicas.
+
+Documento válido por dois meses.
+
+ANEXO I
+Descrição do Estado dos Aparelhos: Usados. Em excelente estado de conservação."""
 
 RETURN_TERM_TEXT = """TERMO DE DEVOLUÇÃO E RECEBIMENTO DE EQUIPAMENTOS
 
