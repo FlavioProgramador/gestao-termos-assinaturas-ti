@@ -49,7 +49,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   useEffect(() => {
     if (!loading) {
-      const isPublicRoute = pathname.startsWith('/login') || pathname.startsWith('/sign/');
+      const isPublicRoute = pathname.startsWith('/login') || pathname.startsWith('/sign/') || pathname.startsWith('/verify/');
       if (!currentUser && !isPublicRoute) {
         router.push('/login');
       } else if (currentUser && pathname === '/login') {

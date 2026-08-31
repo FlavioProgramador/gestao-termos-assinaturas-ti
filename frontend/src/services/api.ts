@@ -8,10 +8,14 @@ const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://127.0.0.1:8000/a
 class ApiService {
   private currentUserId: number | null = null;
   private currentUserRole: string | null = null;
+  private accessToken: string | null = null;
 
-  setUserContext(userId: number, role: string) {
+  setUserContext(userId: number, role: string, token?: string | null) {
     this.currentUserId = userId;
     this.currentUserRole = role;
+    if (token !== undefined) {
+      this.accessToken = token;
+    }
   }
 
   private async request<T>(endpoint: string, options: RequestInit = {}): Promise<T> {
@@ -20,6 +24,11 @@ class ApiService {
       'Accept': 'application/json',
       ...(options.headers as Record<string, string>),
     };
+
+    const token = this.accessToken || (typeof window !== 'undefined' ? localStorage.getItem('sgta_access_token') : null);
+    if (token) {
+      headers['Authorization'] = `Bearer ${token}`;
+    }
 
     if (this.currentUserId) {
       headers['X-User-Id'] = String(this.currentUserId);
@@ -46,42 +55,54 @@ class ApiService {
   }
 
   // Users & Auth
-  async login(email: string, password: string):Promise<User> {
-    const user = await this.request<User>('/auth/users/login/', {
+  async login(email: string, password: string): Promise<User> {
+    const user = await this.request<User & { access_token?: string; refresh_token?: string }>('/auth/users/login/', {
       method: 'POST',
       body: JSON.stringify({ email, password }),
     });
-    this.setUserContext(user.id, user.role);
+    this.setUserContext(user.id, user.role, user.access_token || null);
     if (typeof window !== 'undefined') {
       localStorage.setItem('sgta_user_id', String(user.id));
+      if (user.access_token) {
+        localStorage.setItem('sgta_access_token', user.access_token);
+        document.cookie = `sgta_token=${encodeURIComponent(user.access_token)}; path=/; max-age=604800; SameSite=Lax`;
+      }
+      if (user.refresh_token) {
+        localStorage.setItem('sgta_refresh_token', user.refresh_token);
+      }
     }
     return user;
   }
 
   async logout(): Promise<void> {
-    this.setUserContext(0, '');
+    this.setUserContext(0, '', null);
     if (typeof window !== 'undefined') {
       localStorage.removeItem('sgta_user_id');
+      localStorage.removeItem('sgta_access_token');
+      localStorage.removeItem('sgta_refresh_token');
+      document.cookie = 'sgta_token=; path=/; max-age=0; SameSite=Lax';
     }
   }
 
   async getCurrentUser(): Promise<User | null> {
-    if (!this.currentUserId && typeof window !== 'undefined') {
-      const stored = localStorage.getItem('sgta_user_id');
-      if (stored) {
-        this.setUserContext(Number(stored), 'TI_ADMIN');
+    if (typeof window !== 'undefined') {
+      const storedToken = localStorage.getItem('sgta_access_token');
+      const storedId = localStorage.getItem('sgta_user_id');
+      if (storedToken) {
+        this.accessToken = storedToken;
+      }
+      if (storedId) {
+        this.currentUserId = Number(storedId);
+        this.currentUserRole = 'TI_ADMIN';
       }
     }
-    if (!this.currentUserId) {
+    if (!this.accessToken && !this.currentUserId) {
       return null;
     }
     try {
       return await this.request<User>('/auth/users/me/');
     } catch (err) {
-      this.setUserContext(0, '');
-      if (typeof window !== 'undefined') {
-        localStorage.removeItem('sgta_user_id');
-      }
+      await this.logout();
       return null;
     }
   }
@@ -180,9 +201,24 @@ class ApiService {
   }
 
   async verifyDocumentHash(termId: number): Promise<{
+    id: number;
     term_number: string;
+    template_name: string;
+    employee_name: string;
+    employee_position?: string;
+    status: string;
+    status_display: string;
     document_hash: string;
     is_valid: boolean;
+    completed_at?: string;
+    created_at: string;
+    signatures: Array<{
+      role: string;
+      name: string;
+      email: string;
+      status: string;
+      signed_at?: string | null;
+    }>;
   }> {
     return this.request(`/documents/terms/${termId}/verify/`);
   }

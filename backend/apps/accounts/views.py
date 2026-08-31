@@ -25,16 +25,16 @@ class UserViewSet(viewsets.ModelViewSet):
 
     @action(detail=False, methods=['get'])
     def me(self, request):
-        user_id = request.headers.get('X-User-Id')
         user = None
-        if user_id:
-            try:
-                user = UserModel.objects.get(id=user_id)
-            except (UserModel.DoesNotExist, ValueError):
-                pass
-        
-        if not user and request.user.is_authenticated:
+        if request.user and request.user.is_authenticated:
             user = request.user
+        else:
+            user_id = request.headers.get('X-User-Id')
+            if user_id:
+                try:
+                    user = UserModel.objects.get(id=user_id)
+                except (UserModel.DoesNotExist, ValueError):
+                    pass
 
         if user:
             return Response(UserSerializer(user).data)
@@ -43,15 +43,14 @@ class UserViewSet(viewsets.ModelViewSet):
     @action(detail=False, methods=['post'])
     def login(self, request):
         from django.contrib.auth import authenticate
+        from rest_framework_simplejwt.tokens import RefreshToken
+
         email = request.data.get('email')
         password = request.data.get('password')
 
         if not email or not password:
             return Response({'detail': 'Por favor, informe e-mail e senha.'}, status=status.HTTP_400_BAD_REQUEST)
 
-        # In Django, authenticate usually uses 'username' by default, 
-        # unless custom auth backend is set up for email. 
-        # We will manually find the user by email first to get the username.
         try:
             user_obj = UserModel.objects.get(email=email)
             user = authenticate(username=user_obj.username, password=password)
@@ -59,8 +58,15 @@ class UserViewSet(viewsets.ModelViewSet):
             user = None
 
         if user is not None:
-            login(request, user)
-            return Response(UserSerializer(user).data)
+            try:
+                login(request, user)
+            except Exception:
+                pass
+            refresh = RefreshToken.for_user(user)
+            user_data = UserSerializer(user).data
+            user_data['access_token'] = str(refresh.access_token)
+            user_data['refresh_token'] = str(refresh)
+            return Response(user_data)
         
         return Response({'detail': 'Credenciais inválidas.'}, status=status.HTTP_401_UNAUTHORIZED)
 

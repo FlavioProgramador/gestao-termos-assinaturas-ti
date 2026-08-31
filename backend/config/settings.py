@@ -109,9 +109,12 @@ MEDIA_ROOT = BASE_DIR / 'media'
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
+from datetime import timedelta
+
 # REST Framework configuration
 REST_FRAMEWORK = {
     'DEFAULT_AUTHENTICATION_CLASSES': [
+        'rest_framework_simplejwt.authentication.JWTAuthentication',
         'rest_framework.authentication.SessionAuthentication',
         'rest_framework.authentication.BasicAuthentication',
     ],
@@ -123,6 +126,22 @@ REST_FRAMEWORK = {
         'rest_framework.renderers.BrowsableAPIRenderer',
     ],
 }
+
+# SimpleJWT configuration
+SIMPLE_JWT = {
+    'ACCESS_TOKEN_LIFETIME': timedelta(days=1),
+    'REFRESH_TOKEN_LIFETIME': timedelta(days=7),
+    'ROTATE_REFRESH_TOKENS': True,
+    'BLACKLIST_AFTER_ROTATION': False,
+    'ALGORITHM': 'HS256',
+    'SIGNING_KEY': SECRET_KEY,
+    'AUTH_HEADER_TYPES': ('Bearer',),
+    'USER_ID_FIELD': 'id',
+    'USER_ID_CLAIM': 'user_id',
+}
+
+# Frontend Base URL (used for QR code links and verification)
+FRONTEND_URL = os.getenv('FRONTEND_URL', 'http://localhost:3000')
 
 # CORS configuration
 CORS_ALLOW_ALL_ORIGINS = True
@@ -159,5 +178,6 @@ SHAREPOINT_SITE_URL = os.getenv('SHAREPOINT_SITE_URL', 'https://dressto.sharepoi
 SHAREPOINT_DRIVE_NAME = os.getenv('SHAREPOINT_DRIVE_NAME', 'Documentos')
 SHAREPOINT_FOLDER_PATH = os.getenv('SHAREPOINT_FOLDER_PATH', 'INVENTÁRIOS/Termos/Termos Assinados')
 SHAREPOINT_ENABLED = bool(SHAREPOINT_TENANT_ID and SHAREPOINT_CLIENT_ID and SHAREPOINT_CLIENT_SECRET)
+
 
 
