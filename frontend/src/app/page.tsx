@@ -12,22 +12,22 @@ export default function DashboardPage() {
   const [loading, setLoading] = useState(true);
   const { currentUser } = useAuth();
 
-  const loadStats = async () => {
+  const loadStats = async (silent = false) => {
     try {
-      setLoading(true);
+      if (!silent) setLoading(true);
       const data = await api.getDashboardStats();
       setStats(data);
     } catch (err) {
       console.error('Error loading dashboard stats:', err);
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
     }
   };
 
   useEffect(() => {
     loadStats();
     const interval = setInterval(() => {
-      loadStats();
+      loadStats(true);
     }, 5000);
     return () => clearInterval(interval);
   }, []);

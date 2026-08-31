@@ -114,7 +114,17 @@ export const Sidebar: React.FC = () => {
             return null;
           }
 
-          const isActive = pathname === item.href || (item.href !== '/' && pathname.startsWith(item.href));
+          // Check if this item is exactly the active path
+          let isActive = pathname === item.href;
+          
+          // If no item is an exact match for the path, highlight the parent directory
+          if (!isActive && item.href !== '/' && pathname.startsWith(item.href + '/')) {
+            // Only highlight if there isn't a more specific match in navItems (like /terms/new)
+            const hasMoreSpecificMatch = navItems.some(nav => pathname === nav.href);
+            if (!hasMoreSpecificMatch) {
+              isActive = true;
+            }
+          }
 
           return (
             <Link

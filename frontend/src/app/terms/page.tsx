@@ -25,9 +25,9 @@ function TermsListContent() {
   const { currentUser } = useAuth();
   const isTIAdmin = !currentUser || currentUser.role === 'TI_ADMIN';
 
-  const loadData = async () => {
+  const loadData = async (silent = false) => {
     try {
-      setLoading(true);
+      if (!silent) setLoading(true);
       const params: Record<string, string> = {};
       if (search.trim()) params.search = search.trim();
       if (statusFilter && statusFilter !== 'ALL') params.status = statusFilter;
@@ -44,14 +44,14 @@ function TermsListContent() {
     } catch (err) {
       console.error('Error loading terms:', err);
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
     }
   };
 
   useEffect(() => {
     loadData();
     const interval = setInterval(() => {
-      loadData();
+      loadData(true);
     }, 5000);
     return () => clearInterval(interval);
   }, [statusFilter, templateFilter]);
