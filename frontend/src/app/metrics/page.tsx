@@ -4,7 +4,7 @@ import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { DashboardStats } from '@/types';
 import { api } from '@/services/api';
-import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip as RechartsTooltip, Legend, ResponsiveContainer, PieChart, Pie, Cell } from 'recharts';
+import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip as RechartsTooltip, Legend, ResponsiveContainer, PieChart, Pie, Cell, AreaChart, Area } from 'recharts';
 
 export default function MetricsPage() {
   const [stats, setStats] = useState<DashboardStats | null>(null);
@@ -81,12 +81,12 @@ export default function MetricsPage() {
       </div>
 
       {/* Average Signature Time Banner (Highlight) */}
-      <div className="card soft-lift" style={{ padding: '24px', marginBottom: '32px', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', backgroundColor: 'var(--color-primary-container)', textAlign: 'center' }}>
+      <div className="card soft-lift" style={{ padding: '24px', marginBottom: '32px', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', background: 'linear-gradient(135deg, var(--color-primary) 0%, #FF8C42 100%)', textAlign: 'center', color: '#FFFFFF', border: 'none' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-            <span className="material-symbols-outlined" style={{ fontSize: '36px', color: 'var(--color-on-primary-container)' }}>timer</span>
-            <h3 style={{ fontSize: '18px', fontWeight: 600, color: 'var(--color-on-primary-container)' }}>Tempo Médio de Assinatura</h3>
+            <span className="material-symbols-outlined" style={{ fontSize: '36px', color: '#FFFFFF', opacity: 0.9 }}>timer</span>
+            <h3 style={{ fontSize: '18px', fontWeight: 600, color: '#FFFFFF', opacity: 0.9 }}>Tempo Médio de Assinatura</h3>
         </div>
-        <p style={{ fontSize: '36px', fontWeight: 700, color: 'var(--color-primary)', marginTop: '8px' }}>
+        <p style={{ fontSize: '42px', fontWeight: 800, color: '#FFFFFF', marginTop: '8px', textShadow: '0 2px 4px rgba(0,0,0,0.1)' }}>
           {loading ? '-' : stats?.avg_signature_time || 'N/A'}
         </p>
       </div>
@@ -136,6 +136,7 @@ export default function MetricsPage() {
                     paddingAngle={2}
                     dataKey="count"
                     nameKey="status"
+                    label={{ fontSize: 10, fill: "var(--color-on-surface)", fontWeight: 600 }}
                   >
                     {stats.terms_by_status.map((entry, index) => {
                       const colors: Record<string, string> = {
@@ -175,6 +176,7 @@ export default function MetricsPage() {
                     paddingAngle={2}
                     dataKey="count"
                     nameKey="position"
+                    label={{ fontSize: 10, fill: "var(--color-on-surface)", fontWeight: 600 }}
                   >
                     {stats.pending_by_position.map((entry, index) => (
                       <Cell key={`cell-${index}`} fill={['#FF6B6B', '#4ECDC4', '#45B7D1', '#96CEB4', '#FFEEAD'][index % 5]} />
@@ -263,13 +265,19 @@ export default function MetricsPage() {
                <div style={{ display: 'flex', height: '100%', alignItems: 'center', justifyContent: 'center' }}>Carregando...</div>
             ) : (stats?.avg_time_by_month && stats.avg_time_by_month.length > 0) ? (
               <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={stats.avg_time_by_month} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
+                <AreaChart data={stats.avg_time_by_month} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
+                  <defs>
+                    <linearGradient id="colorHours" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="5%" stopColor="var(--color-primary)" stopOpacity={0.8}/>
+                      <stop offset="95%" stopColor="var(--color-primary)" stopOpacity={0}/>
+                    </linearGradient>
+                  </defs>
                   <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--color-outline-variant)" />
                   <XAxis dataKey="month" axisLine={false} tickLine={false} tick={{ fontSize: 10, fill: 'var(--color-on-surface-variant)' }} />
                   <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 10, fill: 'var(--color-on-surface-variant)' }} />
                   <RechartsTooltip cursor={{ fill: 'var(--color-surface-container-highest)' }} contentStyle={{ borderRadius: '8px', border: 'none', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }} />
-                  <Bar dataKey="hours" name="Horas" fill="var(--color-tertiary)" radius={[4, 4, 0, 0]} />
-                </BarChart>
+                  <Area type="monotone" dataKey="hours" name="Horas" stroke="var(--color-primary)" strokeWidth={3} fillOpacity={1} fill="url(#colorHours)" />
+                </AreaChart>
               </ResponsiveContainer>
             ) : (
               <div style={{ display: 'flex', height: '100%', alignItems: 'center', justifyContent: 'center', color: 'var(--color-outline)', fontSize: '12px' }}>Sem dados</div>
