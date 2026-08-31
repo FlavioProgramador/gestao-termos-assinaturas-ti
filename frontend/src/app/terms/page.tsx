@@ -22,6 +22,10 @@ function TermsListContent() {
   const [templateFilter, setTemplateFilter] = useState<string>('');
   const [managerFilter, setManagerFilter] = useState<string>('');
 
+  // Pagination States
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
+
   const { currentUser } = useAuth();
   const isTIAdmin = !currentUser || currentUser.role === 'TI_ADMIN';
 
@@ -58,8 +62,13 @@ function TermsListContent() {
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    setCurrentPage(1);
     loadData();
   };
+
+  const totalPages = Math.max(1, Math.ceil(terms.length / pageSize));
+  const startIndex = (currentPage - 1) * pageSize;
+  const paginatedTerms = terms.slice(startIndex, startIndex + pageSize);
 
   return (
     <div>
@@ -138,7 +147,10 @@ function TermsListContent() {
             <select
               className="form-select"
               value={statusFilter}
-              onChange={(e) => setStatusFilter(e.target.value)}
+              onChange={(e) => {
+                setStatusFilter(e.target.value);
+                setCurrentPage(1);
+              }}
             >
               <option value="ALL">Todos os Status</option>
               <option value="DRAFT">Rascunho</option>
@@ -155,7 +167,10 @@ function TermsListContent() {
             <select
               className="form-select"
               value={templateFilter}
-              onChange={(e) => setTemplateFilter(e.target.value)}
+              onChange={(e) => {
+                setTemplateFilter(e.target.value);
+                setCurrentPage(1);
+              }}
             >
               <option value="">Todos os Modelos</option>
               {templates.map((tpl) => (
@@ -183,6 +198,7 @@ function TermsListContent() {
                   setStatusFilter('ALL');
                   setTemplateFilter('');
                   setManagerFilter('');
+                  setCurrentPage(1);
                   setTimeout(loadData, 50);
                 }}
               >
@@ -226,7 +242,7 @@ function TermsListContent() {
                   </td>
                 </tr>
               ) : (
-                terms.map((term) => {
+                paginatedTerms.map((term) => {
                   const empSig = term.signatures?.find((s) => s.signer_role === 'EMPLOYEE');
                   const mgrSig = term.signatures?.find((s) => s.signer_role === 'MANAGER');
                   const itSig = term.signatures?.find((s) => s.signer_role === 'IT');
@@ -381,6 +397,57 @@ function TermsListContent() {
             </tbody>
           </table>
         </div>
+
+        {/* Pagination Controls */}
+        {terms.length > 0 && (
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '16px 24px', borderTop: '1px solid var(--color-surface-container-highest)', backgroundColor: 'var(--color-surface)' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <span style={{ fontSize: '13px', color: 'var(--color-on-surface-variant)' }}>Itens por página:</span>
+              <select 
+                className="form-select" 
+                style={{ padding: '4px 24px 4px 8px', fontSize: '13px', minHeight: '32px', width: 'auto' }}
+                value={pageSize}
+                onChange={(e) => {
+                  setPageSize(Number(e.target.value));
+                  setCurrentPage(1);
+                }}
+              >
+                <option value={5}>5 termos</option>
+                <option value={10}>10 termos</option>
+                <option value={20}>20 termos</option>
+              </select>
+            </div>
+            
+            <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
+              <button 
+                className="btn btn-ghost btn-sm" 
+                disabled={currentPage === 1}
+                onClick={() => setCurrentPage(prev => Math.max(1, prev - 1))}
+              >
+                Anterior
+              </button>
+              
+              {Array.from({ length: totalPages }, (_, i) => i + 1).map(page => (
+                <button
+                  key={page}
+                  className={`btn btn-sm ${currentPage === page ? 'btn-primary' : 'btn-ghost'}`}
+                  style={{ minWidth: '32px', padding: '0 8px' }}
+                  onClick={() => setCurrentPage(page)}
+                >
+                  {page}
+                </button>
+              ))}
+              
+              <button 
+                className="btn btn-ghost btn-sm" 
+                disabled={currentPage === totalPages}
+                onClick={() => setCurrentPage(prev => Math.min(totalPages, prev + 1))}
+              >
+                Próxima
+              </button>
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );
