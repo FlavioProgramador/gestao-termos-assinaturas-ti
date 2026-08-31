@@ -251,6 +251,41 @@ class TermViewSet(viewsets.ModelViewSet):
             } for entry in cancelled_by_month if entry['month']
         ]
 
+        avg_time_by_month_qs = Term.objects.filter(
+            status=TermStatus.COMPLETED,
+            completed_at__isnull=False
+        ).annotate(
+            month=TruncMonth('created_at'),
+            duration=ExpressionWrapper(
+                F('completed_at') - F('created_at'),
+                output_field=fields.DurationField()
+            )
+        ).values('month').annotate(
+            avg_duration=Avg('duration')
+        ).order_by('month')
+
+        formatted_avg_time_by_month = []
+        for entry in avg_time_by_month_qs:
+            if entry['month'] and entry['avg_duration']:
+                total_hours = int(entry['avg_duration'].total_seconds() // 3600)
+                formatted_avg_time_by_month.append({
+                    'month': entry['month'].strftime('%Y-%m'),
+                    'hours': total_hours
+                })
+
+        pending_by_manager = Term.objects.filter(
+            status__in=[TermStatus.PENDING_SIGNATURES, TermStatus.PENDING_IT_SIGNATURE]
+        ).values('manager_name').annotate(
+            count=Count('id')
+        ).order_by('-count')[:5]
+
+        formatted_pending_by_manager = [
+            {
+                'manager': entry['manager_name'] or 'Sem Gestor',
+                'count': entry['count']
+            } for entry in pending_by_manager
+        ]
+
         return Response({
             'total': total,
             'drafts': drafts,
@@ -267,4 +302,6 @@ class TermViewSet(viewsets.ModelViewSet):
             'terms_by_template': formatted_terms_by_template,
             'total_by_position': formatted_total_by_position,
             'cancelled_by_month': formatted_cancelled_by_month,
+            'avg_time_by_month': formatted_avg_time_by_month,
+            'pending_by_manager': formatted_pending_by_manager,
         })

@@ -160,4 +160,6 @@ export interface DashboardStats {
   terms_by_template?: { template: string; count: number }[];
   total_by_position?: { position: string; count: number }[];
   cancelled_by_month?: { month: string; count: number }[];
+  avg_time_by_month?: { month: string; hours: number }[];
+  pending_by_manager?: { manager: string; count: number }[];
 }

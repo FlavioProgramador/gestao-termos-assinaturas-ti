@@ -91,8 +91,8 @@ export default function MetricsPage() {
         </p>
       </div>
 
-      {/* Metrics Section (3x2 Grid) */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '20px', marginBottom: '32px' }}>
+      {/* Metrics Section (4x2 Grid) */}
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '20px', marginBottom: '32px' }}>
         
         {/* Termos por Mês (Bar Chart) */}
         <div className="card" style={{ padding: '20px', height: '260px', display: 'flex', flexDirection: 'column' }}>
@@ -251,6 +251,50 @@ export default function MetricsPage() {
               </ResponsiveContainer>
             ) : (
               <div style={{ display: 'flex', height: '100%', alignItems: 'center', justifyContent: 'center', color: 'var(--color-outline)', fontSize: '12px' }}>Sem dados</div>
+            )}
+          </div>
+        </div>
+
+        {/* Evolução do Tempo Médio (Line/Bar Chart) */}
+        <div className="card" style={{ padding: '20px', height: '260px', display: 'flex', flexDirection: 'column' }}>
+          <h3 style={{ fontSize: '14px', fontWeight: 600, marginBottom: '16px' }}>Evolução Tempo Médio (h)</h3>
+          <div style={{ flex: 1, minHeight: 0 }}>
+            {loading ? (
+               <div style={{ display: 'flex', height: '100%', alignItems: 'center', justifyContent: 'center' }}>Carregando...</div>
+            ) : (stats?.avg_time_by_month && stats.avg_time_by_month.length > 0) ? (
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={stats.avg_time_by_month} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
+                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--color-outline-variant)" />
+                  <XAxis dataKey="month" axisLine={false} tickLine={false} tick={{ fontSize: 10, fill: 'var(--color-on-surface-variant)' }} />
+                  <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 10, fill: 'var(--color-on-surface-variant)' }} />
+                  <RechartsTooltip cursor={{ fill: 'var(--color-surface-container-highest)' }} contentStyle={{ borderRadius: '8px', border: 'none', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }} />
+                  <Bar dataKey="hours" name="Horas" fill="var(--color-tertiary)" radius={[4, 4, 0, 0]} />
+                </BarChart>
+              </ResponsiveContainer>
+            ) : (
+              <div style={{ display: 'flex', height: '100%', alignItems: 'center', justifyContent: 'center', color: 'var(--color-outline)', fontSize: '12px' }}>Sem dados</div>
+            )}
+          </div>
+        </div>
+
+        {/* Top Gestores com Gargalos (Bar Chart) */}
+        <div className="card" style={{ padding: '20px', height: '260px', display: 'flex', flexDirection: 'column' }}>
+          <h3 style={{ fontSize: '14px', fontWeight: 600, marginBottom: '16px' }}>Top Gestores c/ Pendências</h3>
+          <div style={{ flex: 1, minHeight: 0 }}>
+            {loading ? (
+               <div style={{ display: 'flex', height: '100%', alignItems: 'center', justifyContent: 'center' }}>Carregando...</div>
+            ) : (stats?.pending_by_manager && stats.pending_by_manager.length > 0) ? (
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={stats.pending_by_manager} layout="vertical" margin={{ top: 0, right: 10, left: -20, bottom: 0 }}>
+                  <CartesianGrid strokeDasharray="3 3" horizontal={true} vertical={false} stroke="var(--color-outline-variant)" />
+                  <XAxis type="number" axisLine={false} tickLine={false} tick={{ fontSize: 10, fill: 'var(--color-on-surface-variant)' }} />
+                  <YAxis dataKey="manager" type="category" width={80} axisLine={false} tickLine={false} tick={{ fontSize: 9, fill: 'var(--color-on-surface-variant)' }} />
+                  <RechartsTooltip cursor={{ fill: 'var(--color-surface-container-highest)' }} contentStyle={{ borderRadius: '8px', border: 'none', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }} />
+                  <Bar dataKey="count" name="Pendências" fill="var(--color-warning)" radius={[0, 4, 4, 0]} />
+                </BarChart>
+              </ResponsiveContainer>
+            ) : (
+              <div style={{ display: 'flex', height: '100%', alignItems: 'center', justifyContent: 'center', color: 'var(--color-outline)', fontSize: '12px' }}>Nenhuma pendência</div>
             )}
           </div>
         </div>
