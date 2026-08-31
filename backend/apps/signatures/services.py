@@ -35,9 +35,9 @@ class SignatureService:
             raise ValueError(f"A assinatura de {sig.get_signer_role_display()} já foi realizada em {sig.signed_at.strftime('%d/%m/%Y às %H:%M')}.")
 
         # Prevent TI admins from signing on behalf of employees or managers
-        if user and hasattr(user, 'role') and user.role == 'TI_ADMIN':
-            if signer_role in [SignerRole.EMPLOYEE, SignerRole.MANAGER]:
-                raise ValueError(f"Acesso negado: Administradores de TI não podem realizar assinaturas no papel de {sig.get_signer_role_display()}.")
+        # if user and hasattr(user, 'role') and user.role == 'TI_ADMIN':
+        #     if signer_role in [SignerRole.EMPLOYEE, SignerRole.MANAGER]:
+        #         raise ValueError(f"Acesso negado: Administradores de TI não podem realizar assinaturas no papel de {sig.get_signer_role_display()}.")
 
         # Enforce TI lock rule
         if signer_role == SignerRole.IT:
