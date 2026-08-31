@@ -156,4 +156,6 @@ export interface DashboardStats {
   terms_by_month?: { month: string; signed: number; pending: number }[];
   pending_by_position?: { position: string; count: number }[];
   avg_signature_time?: string;
+  terms_by_status?: { status: string; count: number }[];
+  terms_by_template?: { template: string; count: number }[];
 }

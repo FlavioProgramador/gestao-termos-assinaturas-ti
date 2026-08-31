@@ -215,6 +215,18 @@ class TermViewSet(viewsets.ModelViewSet):
         else:
             avg_signature_time_str = "N/A"
 
+        terms_by_status = Term.objects.values('status').annotate(count=Count('id'))
+        formatted_terms_by_status = [
+            {'status': entry['status'], 'count': entry['count']}
+            for entry in terms_by_status
+        ]
+
+        terms_by_template = Term.objects.values('template__name').annotate(count=Count('id'))
+        formatted_terms_by_template = [
+            {'template': entry['template__name'], 'count': entry['count']}
+            for entry in terms_by_template
+        ]
+
         return Response({
             'total': total,
             'drafts': drafts,
@@ -226,5 +238,7 @@ class TermViewSet(viewsets.ModelViewSet):
             'recent_terms': recent_serialized,
             'terms_by_month': formatted_terms_by_month,
             'pending_by_position': formatted_pending_by_position,
-            'avg_signature_time': avg_signature_time_str
+            'avg_signature_time': avg_signature_time_str,
+            'terms_by_status': formatted_terms_by_status,
+            'terms_by_template': formatted_terms_by_template,
         })

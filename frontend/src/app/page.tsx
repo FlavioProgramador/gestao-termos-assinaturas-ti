@@ -11,6 +11,7 @@ import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip as RechartsTooltip,
 export default function DashboardPage() {
   const [stats, setStats] = useState<DashboardStats | null>(null);
   const [loading, setLoading] = useState(true);
+  const [showCharts, setShowCharts] = useState(false);
   const { currentUser } = useAuth();
 
   const loadStats = async (silent = false) => {
@@ -57,14 +58,27 @@ export default function DashboardPage() {
           </p>
         </div>
 
-        {isTIAdmin && (
-          <Link href="/terms/new" className="btn btn-primary">
+        <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
+          <button
+            onClick={() => setShowCharts(!showCharts)}
+            className="btn btn-secondary"
+            style={{ display: 'flex', alignItems: 'center', gap: '8px' }}
+          >
             <span className="material-symbols-outlined" style={{ fontSize: '20px' }}>
-              add_circle
+              {showCharts ? 'visibility_off' : 'bar_chart'}
             </span>
-            Emitir Novo Termo
-          </Link>
-        )}
+            {showCharts ? 'Ocultar Gráficos' : 'Ver Gráficos'}
+          </button>
+
+          {isTIAdmin && (
+            <Link href="/terms/new" className="btn btn-primary">
+              <span className="material-symbols-outlined" style={{ fontSize: '20px' }}>
+                add_circle
+              </span>
+              Emitir Novo Termo
+            </Link>
+          )}
+        </div>
       </div>
 
       {/* Bento Grid KPI Summary Cards */}
@@ -242,7 +256,8 @@ export default function DashboardPage() {
       )}
 
       {/* Metrics Section */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '24px', marginBottom: '32px' }}>
+      {showCharts && (
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '24px', marginBottom: '32px' }}>
         
         {/* Termos por Mês (Bar Chart) */}
         <div className="card" style={{ padding: '24px', height: '350px', display: 'flex', flexDirection: 'column' }}>
@@ -301,6 +316,68 @@ export default function DashboardPage() {
           </div>
         </div>
         
+        {/* Status dos Termos (Pie Chart) */}
+        <div className="card" style={{ padding: '24px', height: '350px', display: 'flex', flexDirection: 'column' }}>
+          <h3 style={{ fontSize: '16px', fontWeight: 600, marginBottom: '16px' }}>Status dos Termos</h3>
+          <div style={{ flex: 1, minHeight: 0 }}>
+            {loading ? (
+               <div style={{ display: 'flex', height: '100%', alignItems: 'center', justifyContent: 'center' }}>Carregando...</div>
+            ) : (stats?.terms_by_status && stats.terms_by_status.length > 0) ? (
+              <ResponsiveContainer width="100%" height="100%">
+                <PieChart>
+                  <Pie
+                    data={stats.terms_by_status}
+                    cx="50%"
+                    cy="50%"
+                    innerRadius={50}
+                    outerRadius={90}
+                    paddingAngle={2}
+                    dataKey="count"
+                    nameKey="status"
+                  >
+                    {stats.terms_by_status.map((entry, index) => {
+                      const colors: Record<string, string> = {
+                        'COMPLETED': 'var(--color-success)',
+                        'PENDING_SIGNATURES': 'var(--color-warning)',
+                        'PENDING_IT_SIGNATURE': 'var(--color-primary)',
+                        'DRAFT': 'var(--color-surface-container-highest)',
+                        'CANCELLED': 'var(--color-error)'
+                      };
+                      return <Cell key={`cell-${index}`} fill={colors[entry.status] || '#8884d8'} />;
+                    })}
+                  </Pie>
+                  <RechartsTooltip contentStyle={{ borderRadius: '8px', border: 'none', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }} />
+                  <Legend iconType="circle" layout="vertical" verticalAlign="middle" align="right" wrapperStyle={{ fontSize: '12px' }} />
+                </PieChart>
+              </ResponsiveContainer>
+            ) : (
+              <div style={{ display: 'flex', height: '100%', alignItems: 'center', justifyContent: 'center', color: 'var(--color-outline)' }}>Sem dados</div>
+            )}
+          </div>
+        </div>
+
+        {/* Termos por Template (Bar Chart) */}
+        <div className="card" style={{ padding: '24px', height: '350px', display: 'flex', flexDirection: 'column' }}>
+          <h3 style={{ fontSize: '16px', fontWeight: 600, marginBottom: '16px' }}>Termos por Template</h3>
+          <div style={{ flex: 1, minHeight: 0 }}>
+            {loading ? (
+               <div style={{ display: 'flex', height: '100%', alignItems: 'center', justifyContent: 'center' }}>Carregando...</div>
+            ) : (stats?.terms_by_template && stats.terms_by_template.length > 0) ? (
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={stats.terms_by_template} layout="vertical" margin={{ top: 0, right: 10, left: -20, bottom: 0 }}>
+                  <CartesianGrid strokeDasharray="3 3" horizontal={true} vertical={false} stroke="var(--color-outline-variant)" />
+                  <XAxis type="number" axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: 'var(--color-on-surface-variant)' }} />
+                  <YAxis dataKey="template" type="category" width={100} axisLine={false} tickLine={false} tick={{ fontSize: 10, fill: 'var(--color-on-surface-variant)' }} />
+                  <RechartsTooltip cursor={{ fill: 'var(--color-surface-container-highest)' }} contentStyle={{ borderRadius: '8px', border: 'none', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }} />
+                  <Bar dataKey="count" name="Quantidade" fill="var(--color-primary)" radius={[0, 4, 4, 0]} />
+                </BarChart>
+              </ResponsiveContainer>
+            ) : (
+              <div style={{ display: 'flex', height: '100%', alignItems: 'center', justifyContent: 'center', color: 'var(--color-outline)' }}>Sem dados</div>
+            )}
+          </div>
+        </div>
+
         {/* Average Signature Time */}
         <div className="card soft-lift" style={{ padding: '24px', height: '350px', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', backgroundColor: 'var(--color-primary-container)' }}>
           <span className="material-symbols-outlined" style={{ fontSize: '48px', color: 'var(--color-on-primary-container)', marginBottom: '16px' }}>timer</span>
@@ -313,6 +390,7 @@ export default function DashboardPage() {
           </p>
         </div>
       </div>
+      )}
 
       {/* Recent Terms Section */}
       <div className="card" style={{ padding: '24px' }}>
