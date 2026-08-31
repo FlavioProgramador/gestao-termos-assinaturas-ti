@@ -12,6 +12,7 @@ export const Sidebar: React.FC = () => {
   const navItems = [
     { label: 'Dashboard', href: '/', icon: 'dashboard' },
     { label: 'Termos', href: '/terms', icon: 'description' },
+    { label: 'Equipamentos', href: '/equipments', icon: 'devices' },
     { label: 'Novo Termo', href: '/terms/new', icon: 'add_circle', adminOnly: true },
     { label: 'Templates', href: '/templates', icon: 'article' },
     { label: 'Histórico', href: '/audit', icon: 'history' },

@@ -14,6 +14,29 @@ class DataSource(models.TextChoices):
     MANUAL_OVERRIDE = 'MANUAL_OVERRIDE', 'Sobrescrita Manual'
     SYSTEM = 'SYSTEM', 'Sistema'
 
+class EquipmentStatus(models.TextChoices):
+    AVAILABLE = 'AVAILABLE', 'Disponível'
+    IN_USE = 'IN_USE', 'Em Uso'
+    MAINTENANCE = 'MAINTENANCE', 'Em Manutenção'
+    DECOMMISSIONED = 'DECOMMISSIONED', 'Descontinuado'
+
+class Equipment(models.Model):
+    name = models.CharField(max_length=255, help_text="Nome/Modelo do Equipamento (ex: Notebook Dell Latitude 3420)")
+    serial_number = models.CharField(max_length=100, unique=True, db_index=True, help_text="Número de Série / Service Tag")
+    asset_tag = models.CharField(max_length=100, blank=True, null=True, help_text="Número de Patrimônio")
+    status = models.CharField(max_length=30, choices=EquipmentStatus.choices, default=EquipmentStatus.AVAILABLE)
+    purchase_date = models.DateField(blank=True, null=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = 'Equipamento'
+        verbose_name_plural = 'Equipamentos'
+        ordering = ['-created_at']
+
+    def __str__(self):
+        return f"{self.name} (SN: {self.serial_number})"
+
 class Term(models.Model):
     number = models.CharField(max_length=50, unique=True, db_index=True, help_text="Número sequencial (ex: TERMO_000001)")
     template = models.ForeignKey('templates.Template', on_delete=models.PROTECT, related_name='terms')
@@ -38,6 +61,9 @@ class Term(models.Model):
     # Document storage & audit hash
     document_file = models.FileField(upload_to='terms/%Y/%m/', null=True, blank=True)
     document_hash = models.CharField(max_length=64, blank=True, null=True, help_text="Hash SHA-256 do PDF final")
+    
+    # Linked equipments
+    equipments = models.ManyToManyField(Equipment, related_name='terms', blank=True, help_text="Equipamentos vinculados a este termo")
     
     # Workflow timestamps
     completed_at = models.DateTimeField(null=True, blank=True)

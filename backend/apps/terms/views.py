@@ -4,10 +4,11 @@ from rest_framework.response import Response
 from rest_framework.permissions import AllowAny
 from django.db.models import Q, Count
 from django.contrib.auth import get_user_model
-from .models import Term, TermStatus
+from .models import Term, TermStatus, Equipment
 from .serializers import (
     TermListSerializer, TermDetailSerializer, CreateTermRequestSerializer,
-    UpdateDraftRequestSerializer, CancelTermRequestSerializer
+    UpdateDraftRequestSerializer, CancelTermRequestSerializer,
+    EquipmentSerializer, EquipmentLineageSerializer
 )
 from .services import TermService
 from apps.integrations.sharepoint.models import SharePointSyncStatus
@@ -304,4 +305,21 @@ class TermViewSet(viewsets.ModelViewSet):
             'cancelled_by_month': formatted_cancelled_by_month,
             'avg_time_by_month': formatted_avg_time_by_month,
             'pending_by_manager': formatted_pending_by_manager,
+        })
+
+class EquipmentViewSet(viewsets.ModelViewSet):
+    queryset = Equipment.objects.all()
+    serializer_class = EquipmentSerializer
+    permission_classes = [AllowAny]
+    pagination_class = StandardResultsSetPagination
+
+    @action(detail=True, methods=['get'])
+    def lineage(self, request, pk=None):
+        equipment = self.get_object()
+        # Get all terms associated with this equipment, ordered by creation date
+        terms = equipment.terms.all().order_by('-created_at')
+        serializer = EquipmentLineageSerializer(terms, many=True)
+        return Response({
+            'equipment': EquipmentSerializer(equipment).data,
+            'lineage': serializer.data
         })

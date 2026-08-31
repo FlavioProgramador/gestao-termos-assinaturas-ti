@@ -1,6 +1,7 @@
 import {
   User, Template, Term, CorporateEmployee, DashboardStats,
-  TermHistoryItem, TermSignature, SharePointSync
+  TermHistoryItem, TermSignature, SharePointSync,
+  Equipment, EquipmentLineageResponse
 } from '@/types';
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://127.0.0.1:8000/api';
@@ -291,6 +292,34 @@ class ApiService {
     const url = termId ? `/audit/history/?term_id=${termId}` : '/audit/history/';
     const res = await this.request<{ results?: TermHistoryItem[] } | TermHistoryItem[]>(url);
     return Array.isArray(res) ? res : (res.results || []);
+  }
+
+  // Equipments (Asset Lineage)
+  async getEquipments(): Promise<Equipment[]> {
+    const res = await this.request<{ results?: Equipment[] } | Equipment[]>('/terms/equipments/');
+    return Array.isArray(res) ? res : (res.results || []);
+  }
+
+  async getEquipment(id: number): Promise<Equipment> {
+    return this.request<Equipment>(`/terms/equipments/${id}/`);
+  }
+
+  async getEquipmentLineage(id: number): Promise<EquipmentLineageResponse> {
+    return this.request<EquipmentLineageResponse>(`/terms/equipments/${id}/lineage/`);
+  }
+
+  async createEquipment(data: Partial<Equipment>): Promise<Equipment> {
+    return this.request<Equipment>('/terms/equipments/', {
+      method: 'POST',
+      body: JSON.stringify(data),
+    });
+  }
+
+  async updateEquipment(id: number, data: Partial<Equipment>): Promise<Equipment> {
+    return this.request<Equipment>(`/terms/equipments/${id}/`, {
+      method: 'PATCH',
+      body: JSON.stringify(data),
+    });
   }
 }
 

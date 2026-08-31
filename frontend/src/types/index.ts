@@ -126,6 +126,7 @@ export interface Term {
   history?: TermHistoryItem[];
   sharepoint_sync?: SharePointSync;
   sharepoint_status?: string;
+  equipments?: Equipment[];
   created_at: string;
   updated_at: string;
 }
@@ -162,4 +163,33 @@ export interface DashboardStats {
   cancelled_by_month?: { month: string; count: number }[];
   avg_time_by_month?: { month: string; hours: number }[];
   pending_by_manager?: { manager: string; count: number }[];
+}
+
+export interface Equipment {
+  id: number;
+  name: string;
+  serial_number: string;
+  asset_tag?: string;
+  status: 'AVAILABLE' | 'IN_USE' | 'MAINTENANCE' | 'DECOMMISSIONED';
+  status_display?: string;
+  purchase_date?: string;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface EquipmentLineageItem {
+  id: number;
+  number: string;
+  status: TermStatus;
+  status_display: string;
+  employee_name: string;
+  employee_position?: string;
+  created_at: string;
+  completed_at?: string;
+  cancelled_at?: string;
+}
+
+export interface EquipmentLineageResponse {
+  equipment: Equipment;
+  lineage: EquipmentLineageItem[];
 }

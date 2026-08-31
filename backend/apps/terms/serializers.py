@@ -1,8 +1,15 @@
 from rest_framework import serializers
-from .models import Term, TermData, TermStatus
+from .models import Term, TermData, TermStatus, Equipment
 from apps.signatures.serializers import TermSignatureSerializer
 from apps.audit.serializers import TermHistorySerializer
 from apps.integrations.sharepoint.serializers import SharePointSyncSerializer
+
+class EquipmentSerializer(serializers.ModelSerializer):
+    status_display = serializers.CharField(source='get_status_display', read_only=True)
+
+    class Meta:
+        model = Equipment
+        fields = '__all__'
 
 class TermDataSerializer(serializers.ModelSerializer):
     source_display = serializers.CharField(source='get_source_display', read_only=True)
@@ -37,6 +44,7 @@ class TermDetailSerializer(serializers.ModelSerializer):
     signatures = TermSignatureSerializer(many=True, read_only=True)
     history = TermHistorySerializer(many=True, read_only=True)
     sharepoint_sync = SharePointSyncSerializer(read_only=True)
+    equipments = EquipmentSerializer(many=True, read_only=True)
 
     class Meta:
         model = Term
@@ -49,7 +57,17 @@ class TermDetailSerializer(serializers.ModelSerializer):
             'document_file', 'document_hash', 'completed_at',
             'cancelled_at', 'cancelled_by', 'cancellation_reason',
             'data_fields', 'signatures', 'history', 'sharepoint_sync',
-            'created_at', 'updated_at'
+            'equipments', 'created_at', 'updated_at'
+        ]
+
+class EquipmentLineageSerializer(serializers.ModelSerializer):
+    status_display = serializers.CharField(source='get_status_display', read_only=True)
+    
+    class Meta:
+        model = Term
+        fields = [
+            'id', 'number', 'status', 'status_display', 'employee_name', 'employee_position',
+            'created_at', 'completed_at', 'cancelled_at'
         ]
 
 class CreateTermRequestSerializer(serializers.Serializer):
