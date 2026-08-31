@@ -227,6 +227,30 @@ class TermViewSet(viewsets.ModelViewSet):
             for entry in terms_by_template
         ]
 
+        total_by_position = Term.objects.values('employee_position').annotate(
+            count=Count('id')
+        ).order_by('-count')[:5]
+
+        formatted_total_by_position = [
+            {
+                'position': entry['employee_position'] or 'Não Definido',
+                'count': entry['count']
+            } for entry in total_by_position
+        ]
+
+        cancelled_by_month = Term.objects.filter(status=TermStatus.CANCELLED).annotate(
+            month=TruncMonth('created_at')
+        ).values('month').annotate(
+            count=Count('id')
+        ).order_by('month')
+
+        formatted_cancelled_by_month = [
+            {
+                'month': entry['month'].strftime('%Y-%m'),
+                'count': entry['count']
+            } for entry in cancelled_by_month if entry['month']
+        ]
+
         return Response({
             'total': total,
             'drafts': drafts,
@@ -241,4 +265,6 @@ class TermViewSet(viewsets.ModelViewSet):
             'avg_signature_time': avg_signature_time_str,
             'terms_by_status': formatted_terms_by_status,
             'terms_by_template': formatted_terms_by_template,
+            'total_by_position': formatted_total_by_position,
+            'cancelled_by_month': formatted_cancelled_by_month,
         })

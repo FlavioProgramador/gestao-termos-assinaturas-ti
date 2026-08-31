@@ -158,4 +158,6 @@ export interface DashboardStats {
   avg_signature_time?: string;
   terms_by_status?: { status: string; count: number }[];
   terms_by_template?: { template: string; count: number }[];
+  total_by_position?: { position: string; count: number }[];
+  cancelled_by_month?: { month: string; count: number }[];
 }
