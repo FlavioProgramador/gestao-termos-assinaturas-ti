@@ -61,7 +61,7 @@ export default function MetricsPage() {
       </div>
 
       {/* Metrics Section (2x2 Grid) */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(400px, 1fr))', gap: '24px', marginBottom: '32px' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '24px', marginBottom: '32px' }}>
         
         {/* Termos por Mês (Bar Chart) */}
         <div className="card" style={{ padding: '24px', height: '350px', display: 'flex', flexDirection: 'column' }}>
