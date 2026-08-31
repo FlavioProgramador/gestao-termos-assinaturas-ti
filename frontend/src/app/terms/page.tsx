@@ -13,6 +13,7 @@ function TermsListContent() {
   const initialSearch = searchParams.get('search') || '';
 
   const [terms, setTerms] = useState<Term[]>([]);
+  const [totalTerms, setTotalTerms] = useState(0);
   const [templates, setTemplates] = useState<Template[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -32,18 +33,22 @@ function TermsListContent() {
   const loadData = async (silent = false) => {
     try {
       if (!silent) setLoading(true);
-      const params: Record<string, string> = {};
+      const params: Record<string, string | number> = {};
       if (search.trim()) params.search = search.trim();
       if (statusFilter && statusFilter !== 'ALL') params.status = statusFilter;
       if (templateFilter) params.template_id = templateFilter;
       if (managerFilter.trim()) params.manager = managerFilter.trim();
+      
+      params.page = currentPage;
+      params.page_size = pageSize;
 
       const [termsData, templatesData] = await Promise.all([
         api.getTerms(params),
         api.getTemplates(),
       ]);
 
-      setTerms(termsData);
+      setTerms(termsData.results);
+      setTotalTerms(termsData.count);
       setTemplates(templatesData);
     } catch (err) {
       console.error('Error loading terms:', err);
@@ -58,7 +63,7 @@ function TermsListContent() {
       loadData(true);
     }, 5000);
     return () => clearInterval(interval);
-  }, [statusFilter, templateFilter]);
+  }, [statusFilter, templateFilter, currentPage, pageSize]);
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -66,9 +71,7 @@ function TermsListContent() {
     loadData();
   };
 
-  const totalPages = Math.max(1, Math.ceil(terms.length / pageSize));
-  const startIndex = (currentPage - 1) * pageSize;
-  const paginatedTerms = terms.slice(startIndex, startIndex + pageSize);
+  const totalPages = Math.max(1, Math.ceil(totalTerms / pageSize));
 
   return (
     <div>
@@ -242,7 +245,7 @@ function TermsListContent() {
                   </td>
                 </tr>
               ) : (
-                paginatedTerms.map((term) => {
+                terms.map((term) => {
                   const empSig = term.signatures?.find((s) => s.signer_role === 'EMPLOYEE');
                   const mgrSig = term.signatures?.find((s) => s.signer_role === 'MANAGER');
                   const itSig = term.signatures?.find((s) => s.signer_role === 'IT');
@@ -399,7 +402,7 @@ function TermsListContent() {
         </div>
 
         {/* Pagination Controls */}
-        {terms.length > 0 && (
+        {totalTerms > 0 && (
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '16px 24px', borderTop: '1px solid var(--color-surface-container-highest)', backgroundColor: 'var(--color-surface)' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
               <span style={{ fontSize: '13px', color: 'var(--color-on-surface-variant)' }}>Itens por página:</span>

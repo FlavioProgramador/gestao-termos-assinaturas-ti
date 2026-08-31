@@ -153,4 +153,7 @@ export interface DashboardStats {
   cancelled: number;
   sharepoint_failed: number;
   recent_terms: Term[];
+  terms_by_month?: { month: string; signed: number; pending: number }[];
+  pending_by_position?: { position: string; count: number }[];
+  avg_signature_time?: string;
 }

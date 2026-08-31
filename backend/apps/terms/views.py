@@ -12,11 +12,21 @@ from .serializers import (
 from .services import TermService
 from apps.integrations.sharepoint.models import SharePointSyncStatus
 
+from rest_framework.pagination import PageNumberPagination
+from django.db.models import F, ExpressionWrapper, fields, Avg
+from django.db.models.functions import TruncMonth
+
 UserModel = get_user_model()
+
+class StandardResultsSetPagination(PageNumberPagination):
+    page_size = 10
+    page_size_query_param = 'page_size'
+    max_page_size = 100
 
 class TermViewSet(viewsets.ModelViewSet):
     queryset = Term.objects.all().select_related('template', 'sharepoint_sync').prefetch_related('signatures', 'data_fields')
     permission_classes = [AllowAny]
+    pagination_class = StandardResultsSetPagination
 
     def get_serializer_class(self):
         if self.action in ['retrieve']:
@@ -157,6 +167,54 @@ class TermViewSet(viewsets.ModelViewSet):
         recent_terms = Term.objects.all().order_by('-created_at')[:8]
         recent_serialized = TermListSerializer(recent_terms, many=True).data
 
+        # Gráficos e Métricas Avançadas
+        terms_by_month = Term.objects.annotate(
+            month=TruncMonth('created_at')
+        ).values('month').annotate(
+            signed=Count('id', filter=Q(status=TermStatus.COMPLETED)),
+            pending=Count('id', filter=Q(status__in=[TermStatus.PENDING_SIGNATURES, TermStatus.PENDING_IT_SIGNATURE]))
+        ).order_by('month')
+
+        formatted_terms_by_month = [
+            {
+                'month': entry['month'].strftime('%Y-%m'),
+                'signed': entry['signed'],
+                'pending': entry['pending']
+            } for entry in terms_by_month if entry['month']
+        ]
+
+        pending_by_position = Term.objects.filter(
+            status__in=[TermStatus.PENDING_SIGNATURES, TermStatus.PENDING_IT_SIGNATURE]
+        ).values('employee_position').annotate(
+            count=Count('id')
+        ).order_by('-count')[:5]
+
+        formatted_pending_by_position = [
+            {
+                'position': entry['employee_position'] or 'Não Definido',
+                'count': entry['count']
+            } for entry in pending_by_position
+        ]
+
+        avg_time = Term.objects.filter(
+            status=TermStatus.COMPLETED,
+            completed_at__isnull=False
+        ).annotate(
+            duration=ExpressionWrapper(
+                F('completed_at') - F('created_at'),
+                output_field=fields.DurationField()
+            )
+        ).aggregate(avg_duration=Avg('duration'))
+        
+        avg_duration = avg_time['avg_duration']
+        if avg_duration:
+            total_seconds = avg_duration.total_seconds()
+            avg_days = int(total_seconds // 86400)
+            avg_hours = int((total_seconds % 86400) // 3600)
+            avg_signature_time_str = f"{avg_days} dias, {avg_hours}h"
+        else:
+            avg_signature_time_str = "N/A"
+
         return Response({
             'total': total,
             'drafts': drafts,
@@ -165,5 +223,8 @@ class TermViewSet(viewsets.ModelViewSet):
             'completed': completed,
             'cancelled': cancelled,
             'sharepoint_failed': sharepoint_failed,
-            'recent_terms': recent_serialized
+            'recent_terms': recent_serialized,
+            'terms_by_month': formatted_terms_by_month,
+            'pending_by_position': formatted_pending_by_position,
+            'avg_signature_time': avg_signature_time_str
         })

@@ -10,6 +10,19 @@ class ApiService {
   private currentUserRole: string | null = null;
   private accessToken: string | null = null;
 
+  // Interceptor State
+  private isRefreshing = false;
+  private refreshSubscribers: ((token: string) => void)[] = [];
+
+  private onRefreshed(token: string) {
+    this.refreshSubscribers.forEach(cb => cb(token));
+    this.refreshSubscribers = [];
+  }
+
+  private addRefreshSubscriber(cb: (token: string) => void) {
+    this.refreshSubscribers.push(cb);
+  }
+
   setUserContext(userId: number, role: string, token?: string | null) {
     this.currentUserId = userId;
     this.currentUserRole = role;
@@ -37,10 +50,50 @@ class ApiService {
       headers['X-User-Role'] = this.currentUserRole;
     }
 
-    const response = await fetch(`${API_BASE_URL}${endpoint}`, {
+    let response = await fetch(`${API_BASE_URL}${endpoint}`, {
       ...options,
       headers,
     });
+
+    if (response.status === 401 && typeof window !== 'undefined') {
+      const refreshToken = localStorage.getItem('sgta_refresh_token');
+      if (refreshToken) {
+        if (!this.isRefreshing) {
+          this.isRefreshing = true;
+          try {
+            const refreshRes = await fetch(`${API_BASE_URL}/auth/token/refresh/`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ refresh: refreshToken }),
+            });
+            if (refreshRes.ok) {
+              const data = await refreshRes.json();
+              this.accessToken = data.access;
+              localStorage.setItem('sgta_access_token', data.access);
+              document.cookie = `sgta_token=${encodeURIComponent(data.access)}; path=/; max-age=604800; SameSite=Lax`;
+              this.onRefreshed(data.access);
+            } else {
+              await this.logout();
+              throw new Error('Sessão expirada. Por favor, faça login novamente.');
+            }
+          } catch (error) {
+            await this.logout();
+            throw error;
+          } finally {
+            this.isRefreshing = false;
+          }
+        }
+        // Aguarda a fila de espera resolver com o novo token
+        const newAccessToken = await new Promise<string>(resolve => {
+          this.addRefreshSubscriber(token => resolve(token));
+        });
+        
+        headers['Authorization'] = `Bearer ${newAccessToken}`;
+        response = await fetch(`${API_BASE_URL}${endpoint}`, { ...options, headers });
+      } else {
+        await this.logout();
+      }
+    }
 
     if (!response.ok) {
       let errorMsg = `Erro na requisição (${response.status})`;
@@ -134,10 +187,13 @@ class ApiService {
   }
 
   // Terms
-  async getTerms(params: Record<string, string> = {}): Promise<Term[]> {
-    const query = new URLSearchParams(params).toString();
-    const res = await this.request<{ results?: Term[] } | Term[]>(`/terms/?${query}`);
-    return Array.isArray(res) ? res : (res.results || []);
+  async getTerms(params: Record<string, string | number> = {}): Promise<{ count: number; results: Term[] }> {
+    const query = new URLSearchParams(params as Record<string, string>).toString();
+    const res = await this.request<{ count?: number; results?: Term[] } | Term[]>(`/terms/?${query}`);
+    if (Array.isArray(res)) {
+      return { count: res.length, results: res };
+    }
+    return { count: res.count || 0, results: res.results || [] };
   }
 
   async getTerm(id: number): Promise<Term> {

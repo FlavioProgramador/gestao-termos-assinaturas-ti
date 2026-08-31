@@ -6,6 +6,7 @@ import { DashboardStats, Term } from '@/types';
 import { api } from '@/services/api';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import { useAuth } from '@/context/AuthContext';
+import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip as RechartsTooltip, Legend, ResponsiveContainer, PieChart, Pie, Cell } from 'recharts';
 
 export default function DashboardPage() {
   const [stats, setStats] = useState<DashboardStats | null>(null);
@@ -239,6 +240,79 @@ export default function DashboardPage() {
           </Link>
         </div>
       )}
+
+      {/* Metrics Section */}
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '24px', marginBottom: '32px' }}>
+        
+        {/* Termos por Mês (Bar Chart) */}
+        <div className="card" style={{ padding: '24px', height: '350px', display: 'flex', flexDirection: 'column' }}>
+          <h3 style={{ fontSize: '16px', fontWeight: 600, marginBottom: '16px' }}>Volume por Mês</h3>
+          <div style={{ flex: 1, minHeight: 0 }}>
+            {loading ? (
+               <div style={{ display: 'flex', height: '100%', alignItems: 'center', justifyContent: 'center' }}>Carregando...</div>
+            ) : (stats?.terms_by_month && stats.terms_by_month.length > 0) ? (
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={stats.terms_by_month} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
+                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--color-outline-variant)" />
+                  <XAxis dataKey="month" axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: 'var(--color-on-surface-variant)' }} />
+                  <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: 'var(--color-on-surface-variant)' }} />
+                  <RechartsTooltip cursor={{ fill: 'var(--color-surface-container-highest)' }} contentStyle={{ borderRadius: '8px', border: 'none', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }} />
+                  <Legend iconType="circle" wrapperStyle={{ fontSize: '12px' }} />
+                  <Bar dataKey="signed" name="Assinados" fill="var(--color-success)" radius={[4, 4, 0, 0]} />
+                  <Bar dataKey="pending" name="Pendentes" fill="var(--color-warning)" radius={[4, 4, 0, 0]} />
+                </BarChart>
+              </ResponsiveContainer>
+            ) : (
+              <div style={{ display: 'flex', height: '100%', alignItems: 'center', justifyContent: 'center', color: 'var(--color-outline)' }}>Sem dados</div>
+            )}
+          </div>
+        </div>
+
+        {/* Pendências por Departamento (Pie Chart) */}
+        <div className="card" style={{ padding: '24px', height: '350px', display: 'flex', flexDirection: 'column' }}>
+          <h3 style={{ fontSize: '16px', fontWeight: 600, marginBottom: '16px' }}>Pendências por Cargo</h3>
+          <div style={{ flex: 1, minHeight: 0 }}>
+            {loading ? (
+               <div style={{ display: 'flex', height: '100%', alignItems: 'center', justifyContent: 'center' }}>Carregando...</div>
+            ) : (stats?.pending_by_position && stats.pending_by_position.length > 0) ? (
+              <ResponsiveContainer width="100%" height="100%">
+                <PieChart>
+                  <Pie
+                    data={stats.pending_by_position}
+                    cx="50%"
+                    cy="50%"
+                    innerRadius={60}
+                    outerRadius={90}
+                    paddingAngle={2}
+                    dataKey="count"
+                    nameKey="position"
+                  >
+                    {stats.pending_by_position.map((entry, index) => (
+                      <Cell key={`cell-${index}`} fill={['#FF6B6B', '#4ECDC4', '#45B7D1', '#96CEB4', '#FFEEAD'][index % 5]} />
+                    ))}
+                  </Pie>
+                  <RechartsTooltip contentStyle={{ borderRadius: '8px', border: 'none', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }} />
+                  <Legend iconType="circle" layout="vertical" verticalAlign="middle" align="right" wrapperStyle={{ fontSize: '12px' }} />
+                </PieChart>
+              </ResponsiveContainer>
+            ) : (
+              <div style={{ display: 'flex', height: '100%', alignItems: 'center', justifyContent: 'center', color: 'var(--color-outline)' }}>Sem dados</div>
+            )}
+          </div>
+        </div>
+        
+        {/* Average Signature Time */}
+        <div className="card soft-lift" style={{ padding: '24px', height: '350px', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', backgroundColor: 'var(--color-primary-container)' }}>
+          <span className="material-symbols-outlined" style={{ fontSize: '48px', color: 'var(--color-on-primary-container)', marginBottom: '16px' }}>timer</span>
+          <h3 style={{ fontSize: '16px', fontWeight: 600, color: 'var(--color-on-primary-container)', marginBottom: '8px' }}>Tempo Médio</h3>
+          <p style={{ fontSize: '32px', fontWeight: 700, color: 'var(--color-primary)' }}>
+            {loading ? '-' : stats?.avg_signature_time || 'N/A'}
+          </p>
+          <p style={{ fontSize: '12px', color: 'var(--color-on-primary-container)', opacity: 0.8, marginTop: '8px', textAlign: 'center' }}>
+            Tempo entre emissão do termo e assinatura final
+          </p>
+        </div>
+      </div>
 
       {/* Recent Terms Section */}
       <div className="card" style={{ padding: '24px' }}>
