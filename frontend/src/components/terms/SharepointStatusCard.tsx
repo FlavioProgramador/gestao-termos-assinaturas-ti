@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { SharePointSync } from '@/types';
 import { api } from '@/services/api';
 
@@ -12,10 +12,24 @@ interface SharepointStatusCardProps {
 export const SharepointStatusCard: React.FC<SharepointStatusCardProps> = ({ syncRecord, onRefresh }) => {
   const [retrying, setRetrying] = useState(false);
 
+  // Smart Polling: Auto-refresh every 3s if status is PENDING or during active retry
+  useEffect(() => {
+    if (!syncRecord || syncRecord.status !== 'PENDING') return;
+
+    const interval = setInterval(() => {
+      if (onRefresh) {
+        onRefresh();
+      }
+    }, 3000);
+
+    return () => clearInterval(interval);
+  }, [syncRecord?.status, onRefresh]);
+
   if (!syncRecord) return null;
 
   const isSuccess = syncRecord.status === 'SUCCESS';
   const isFailed = syncRecord.status === 'FAILED';
+  const isPending = syncRecord.status === 'PENDING';
 
   const handleRetry = async () => {
     try {
@@ -33,7 +47,13 @@ export const SharepointStatusCard: React.FC<SharepointStatusCardProps> = ({ sync
     <section className="card">
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <span className="material-symbols-outlined" style={{ color: 'var(--color-primary)' }}>
+          <span
+            className="material-symbols-outlined"
+            style={{
+              color: 'var(--color-primary)',
+              animation: (isPending || retrying) ? 'spin 2s linear infinite' : 'none'
+            }}
+          >
             cloud_sync
           </span>
           <h3 style={{ fontSize: '16px', fontWeight: 700, color: 'var(--color-on-surface)' }}>
@@ -56,8 +76,12 @@ export const SharepointStatusCard: React.FC<SharepointStatusCardProps> = ({ sync
               : isFailed
               ? 'var(--color-error)'
               : 'var(--color-on-surface-variant)',
+            display: 'flex',
+            alignItems: 'center',
+            gap: '4px',
           }}
         >
+          {isPending && <span className="spinner" style={{ width: '10px', height: '10px', borderWidth: '1.5px' }} />}
           {syncRecord.status_display}
         </span>
       </div>
@@ -105,6 +129,13 @@ export const SharepointStatusCard: React.FC<SharepointStatusCardProps> = ({ sync
           </button>
         )}
       </div>
+
+      <style jsx>{`
+        @keyframes spin {
+          from { transform: rotate(0deg); }
+          to { transform: rotate(360deg); }
+        }
+      `}</style>
     </section>
   );
 };
