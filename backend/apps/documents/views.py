@@ -42,13 +42,31 @@ class TermDocumentHashVerifyView(APIView):
     def get(self, request, term_id):
         try:
             term = Term.objects.get(id=term_id)
-        except Term.DoesNotExist:
+        except (Term.DoesNotExist, ValueError):
             return Response({'detail': 'Termo não encontrado'}, status=status.HTTP_404_NOT_FOUND)
 
+        signatures = [
+            {
+                'role': s.get_signer_role_display(),
+                'name': s.signer_name,
+                'email': s.signer_email,
+                'status': s.status,
+                'signed_at': s.signed_at.isoformat() if s.signed_at else None,
+            }
+            for s in term.signatures.all().order_by('id')
+        ]
+
         return Response({
+            'id': term.id,
             'term_number': term.number,
+            'template_name': term.template.name if term.template else 'Termo de Responsabilidade',
+            'employee_name': term.employee_name,
+            'employee_position': term.employee_position,
             'status': term.status,
+            'status_display': term.get_status_display(),
             'document_hash': term.document_hash,
-            'is_valid': bool(term.document_hash),
-            'completed_at': term.completed_at
+            'is_valid': bool(term.document_hash and term.status == 'COMPLETED'),
+            'completed_at': term.completed_at,
+            'created_at': term.created_at,
+            'signatures': signatures,
         })

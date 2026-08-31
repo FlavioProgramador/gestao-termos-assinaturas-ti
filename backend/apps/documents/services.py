@@ -193,17 +193,54 @@ class DocumentService:
         story.append(KeepTogether(sig_table))
         story.append(Spacer(1, 14))
 
-        # Verification Hash Footer
-        # Temporary compute a pre-hash seed
-        pre_hash = hashlib.sha256(f"{term.number}-{term.employee_name}-{timezone.now().isoformat()}".encode('utf-8')).hexdigest()
+        # Generate QR code for Public Verification
+        import qrcode
+        frontend_base = getattr(settings, 'FRONTEND_URL', 'http://localhost:3000').rstrip('/')
+        verify_url = f"{frontend_base}/verify/{term.id}"
 
+        qr = qrcode.QRCode(
+            version=1,
+            error_correction=qrcode.constants.ERROR_CORRECT_M,
+            box_size=3,
+            border=1,
+        )
+        qr.add_data(verify_url)
+        qr.make(fit=True)
+        qr_img = qr.make_image(fill_color="#a95329", back_color="white")
+        qr_buffer = io.BytesIO()
+        qr_img.save(qr_buffer, format='PNG')
+        qr_buffer.seek(0)
+        rl_qr = RLImage(qr_buffer, width=52, height=52)
+
+        # Verification Footer Table (QR Code on Left, Verification Info on Right)
+        pre_hash = hashlib.sha256(f"{term.number}-{term.employee_name}-{timezone.now().isoformat()}".encode('utf-8')).hexdigest()
         footer_text = f"""
-        <font size="7" color="#757682">
-        Documento gerado eletronicamente pelo <b>SGTA</b> em {timezone.now().strftime('%d/%m/%Y às %H:%M:%S')}.<br/>
-        Integridade e autenticidade verificáveis via SHA-256: <b>{pre_hash}</b>
-        </font>
+        <b>VERIFICAÇÃO DE AUTENTICIDADE DIGITAL (SGTA - DRESS TO)</b><br/>
+        Documento assinado digitalmente em conformidade com as políticas corporativas de TI.<br/>
+        Escaneie o QR Code ou acesse: <font color="#a95329"><u>{verify_url}</u></font><br/>
+        Hash Criptográfico de Segurança (SHA-256): <b>{pre_hash}</b>
         """
-        story.append(Paragraph(footer_text, header_subtitle_style))
+        footer_style = ParagraphStyle(
+            'FooterVerifyStyle',
+            parent=styles['Normal'],
+            fontName='Helvetica',
+            fontSize=7.5,
+            leading=10.5,
+            textColor=colors.HexColor('#5c4033')
+        )
+        footer_para = Paragraph(footer_text, footer_style)
+
+        footer_table_data = [[rl_qr, footer_para]]
+        footer_table = Table(footer_table_data, colWidths=[60, 455])
+        footer_table.setStyle(TableStyle([
+            ('BACKGROUND', (0, 0), (-1, -1), colors.HexColor('#fcf5f1')),
+            ('BOX', (0, 0), (-1, -1), 0.75, colors.HexColor('#ded1c7')),
+            ('PADDING', (0, 0), (-1, -1), 6),
+            ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
+            ('ROUNDEDCORNERS', [3, 3, 3, 3]),
+        ]))
+
+        story.append(KeepTogether(footer_table))
 
         # Build PDF
         doc.build(story)
