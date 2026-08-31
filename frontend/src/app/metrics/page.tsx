@@ -30,97 +30,186 @@ export default function MetricsPage() {
     return () => clearInterval(interval);
   }, []);
 
+  // Cores Premium
+  const colors = {
+    primary: 'var(--color-primary)',
+    success: '#10B981', // Verde esmeralda moderno
+    warning: '#F59E0B', // Laranja ambar
+    error: '#EF4444', // Vermelho suave
+    info: '#3B82F6', // Azul claro
+    purple: '#8B5CF6',
+    surface: 'var(--color-surface)',
+    text: 'var(--color-on-surface)',
+    textMuted: 'var(--color-on-surface-variant)',
+    border: 'var(--color-outline-variant)'
+  };
+
+  const premiumCardStyle = {
+    padding: '24px',
+    borderRadius: '24px', // Bordas mais arredondadas (estilo Apple/Stripe)
+    border: `1px solid ${colors.border}`,
+    boxShadow: '0 4px 24px -6px rgba(0,0,0,0.04)',
+    backgroundColor: colors.surface,
+    display: 'flex',
+    flexDirection: 'column' as const,
+    position: 'relative' as const,
+    overflow: 'hidden' as const,
+  };
+
   return (
-    <div>
-      {/* Page Header */}
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '28px', flexWrap: 'wrap', gap: '16px' }}>
+    <div style={{ paddingBottom: '64px' }}>
+      {/* Cabeçalho */}
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '32px', flexWrap: 'wrap', gap: '16px' }}>
         <div>
-          <h1 style={{ fontSize: '28px', fontWeight: 700, color: 'var(--color-on-surface)' }}>
-            Gráficos e Métricas Avançadas
+          <h1 style={{ fontSize: '32px', fontWeight: 800, color: colors.text, letterSpacing: '-0.5px' }}>
+            Analytics
           </h1>
-          <p style={{ fontSize: '14px', color: 'var(--color-on-surface-variant)', marginTop: '4px' }}>
-            Visão detalhada do volume, status e tempo médio das assinaturas.
+          <p style={{ fontSize: '15px', color: colors.textMuted, marginTop: '6px' }}>
+            Métricas estratégicas e volume de emissão de termos
           </p>
         </div>
-        <Link href="/" className="btn btn-secondary" style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <span className="material-symbols-outlined" style={{ fontSize: '20px' }}>arrow_back</span>
-          Voltar para Dashboard
+        <Link href="/" className="btn btn-secondary" style={{ display: 'flex', alignItems: 'center', gap: '8px', borderRadius: '12px', padding: '10px 20px', fontWeight: 600 }}>
+          <span className="material-symbols-outlined" style={{ fontSize: '20px' }}>dashboard</span>
+          Ir para Dashboard
         </Link>
       </div>
 
-      {/* KPI Cards Strip */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '16px', marginBottom: '24px' }}>
-        <div className="card soft-lift" style={{ padding: '20px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <div>
-            <p style={{ fontSize: '12px', fontWeight: 700, color: 'var(--color-on-surface-variant)', letterSpacing: '0.5px' }}>TOTAL TERMOS</p>
-            <p style={{ fontSize: '28px', fontWeight: 700, color: 'var(--color-primary)', marginTop: '8px' }}>{loading ? '-' : stats?.total || 0}</p>
-          </div>
-          <span className="material-symbols-outlined" style={{ fontSize: '32px', color: 'var(--color-primary)' }}>folder</span>
-        </div>
-        <div className="card soft-lift" style={{ padding: '20px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <div>
-            <p style={{ fontSize: '12px', fontWeight: 700, color: 'var(--color-on-surface-variant)', letterSpacing: '0.5px' }}>CONCLUÍDOS</p>
-            <p style={{ fontSize: '28px', fontWeight: 700, color: 'var(--color-success)', marginTop: '8px' }}>{loading ? '-' : stats?.completed || 0}</p>
-          </div>
-          <span className="material-symbols-outlined" style={{ fontSize: '32px', color: 'var(--color-success)' }}>check_circle</span>
-        </div>
-        <div className="card soft-lift" style={{ padding: '20px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <div>
-            <p style={{ fontSize: '12px', fontWeight: 700, color: 'var(--color-on-surface-variant)', letterSpacing: '0.5px' }}>CANCELADOS</p>
-            <p style={{ fontSize: '28px', fontWeight: 700, color: 'var(--color-error)', marginTop: '8px' }}>{loading ? '-' : stats?.cancelled || 0}</p>
-          </div>
-          <span className="material-symbols-outlined" style={{ fontSize: '32px', color: 'var(--color-error)' }}>cancel</span>
-        </div>
-        <div className="card soft-lift" style={{ padding: '20px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <div>
-            <p style={{ fontSize: '12px', fontWeight: 700, color: 'var(--color-on-surface-variant)', letterSpacing: '0.5px' }}>RASCUNHOS</p>
-            <p style={{ fontSize: '28px', fontWeight: 700, color: 'var(--color-on-surface-variant)', marginTop: '8px' }}>{loading ? '-' : stats?.drafts || 0}</p>
-          </div>
-          <span className="material-symbols-outlined" style={{ fontSize: '32px', color: 'var(--color-on-surface-variant)' }}>draft</span>
-        </div>
-      </div>
-
-      {/* Average Signature Time Banner (Highlight) */}
-      <div className="card soft-lift" style={{ padding: '24px', marginBottom: '32px', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', background: 'linear-gradient(135deg, var(--color-primary) 0%, #FF8C42 100%)', textAlign: 'center', color: '#FFFFFF', border: 'none' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-            <span className="material-symbols-outlined" style={{ fontSize: '36px', color: '#FFFFFF', opacity: 0.9 }}>timer</span>
-            <h3 style={{ fontSize: '18px', fontWeight: 600, color: '#FFFFFF', opacity: 0.9 }}>Tempo Médio de Assinatura</h3>
-        </div>
-        <p style={{ fontSize: '42px', fontWeight: 800, color: '#FFFFFF', marginTop: '8px', textShadow: '0 2px 4px rgba(0,0,0,0.1)' }}>
-          {loading ? '-' : stats?.avg_signature_time || 'N/A'}
-        </p>
-      </div>
-
-      {/* Metrics Section (4x2 Grid) */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '20px', marginBottom: '32px' }}>
+      {/* Grid Superior: KPIs e Banner */}
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(12, 1fr)', gap: '24px', marginBottom: '24px' }}>
         
-        {/* Termos por Mês (Bar Chart) */}
-        <div className="card" style={{ padding: '20px', height: '260px', display: 'flex', flexDirection: 'column' }}>
-          <h3 style={{ fontSize: '14px', fontWeight: 600, marginBottom: '16px' }}>Volume por Mês</h3>
+        {/* Banner Tempo Médio - 4 colunas */}
+        <div style={{ 
+          ...premiumCardStyle, 
+          gridColumn: 'span 4',
+          background: 'linear-gradient(135deg, #1E293B 0%, #0F172A 100%)', // Dark modern gradient
+          color: '#FFFFFF',
+          justifyContent: 'center',
+          alignItems: 'center',
+          border: 'none',
+          boxShadow: '0 10px 30px -10px rgba(15, 23, 42, 0.5)'
+        }}>
+          <div style={{ position: 'absolute', top: '-20px', right: '-20px', opacity: 0.1 }}>
+            <span className="material-symbols-outlined" style={{ fontSize: '180px' }}>timer</span>
+          </div>
+          <div style={{ zIndex: 1, textAlign: 'center' }}>
+            <h3 style={{ fontSize: '16px', fontWeight: 600, color: '#94A3B8', textTransform: 'uppercase', letterSpacing: '1px', marginBottom: '12px' }}>Tempo Médio Global</h3>
+            <p style={{ fontSize: '48px', fontWeight: 800, color: '#FFFFFF', lineHeight: 1 }}>
+              {loading ? '-' : stats?.avg_signature_time || 'N/A'}
+            </p>
+          </div>
+        </div>
+
+        {/* Mini KPIs - 8 colunas (Grid 2x2 interno) */}
+        <div style={{ gridColumn: 'span 8', display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '24px' }}>
+          
+          <div style={{ ...premiumCardStyle, padding: '20px' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+              <div>
+                <p style={{ fontSize: '13px', fontWeight: 700, color: colors.textMuted, textTransform: 'uppercase', letterSpacing: '0.5px' }}>Total de Termos</p>
+                <p style={{ fontSize: '36px', fontWeight: 800, color: colors.text, marginTop: '8px' }}>{loading ? '-' : stats?.total || 0}</p>
+              </div>
+              <div style={{ background: '#EFF6FF', padding: '12px', borderRadius: '16px' }}>
+                <span className="material-symbols-outlined" style={{ fontSize: '28px', color: colors.info }}>folder_open</span>
+              </div>
+            </div>
+          </div>
+
+          <div style={{ ...premiumCardStyle, padding: '20px' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+              <div>
+                <p style={{ fontSize: '13px', fontWeight: 700, color: colors.textMuted, textTransform: 'uppercase', letterSpacing: '0.5px' }}>Concluídos</p>
+                <p style={{ fontSize: '36px', fontWeight: 800, color: colors.text, marginTop: '8px' }}>{loading ? '-' : stats?.completed || 0}</p>
+              </div>
+              <div style={{ background: '#ECFDF5', padding: '12px', borderRadius: '16px' }}>
+                <span className="material-symbols-outlined" style={{ fontSize: '28px', color: colors.success }}>check_circle</span>
+              </div>
+            </div>
+          </div>
+
+          <div style={{ ...premiumCardStyle, padding: '20px' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+              <div>
+                <p style={{ fontSize: '13px', fontWeight: 700, color: colors.textMuted, textTransform: 'uppercase', letterSpacing: '0.5px' }}>Aguardando</p>
+                <p style={{ fontSize: '36px', fontWeight: 800, color: colors.text, marginTop: '8px' }}>{loading ? '-' : ((stats?.pending_signatures || 0) + (stats?.pending_it || 0))}</p>
+              </div>
+              <div style={{ background: '#FEF3C7', padding: '12px', borderRadius: '16px' }}>
+                <span className="material-symbols-outlined" style={{ fontSize: '28px', color: colors.warning }}>pending_actions</span>
+              </div>
+            </div>
+          </div>
+
+          <div style={{ ...premiumCardStyle, padding: '20px' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+              <div>
+                <p style={{ fontSize: '13px', fontWeight: 700, color: colors.textMuted, textTransform: 'uppercase', letterSpacing: '0.5px' }}>Cancelados</p>
+                <p style={{ fontSize: '36px', fontWeight: 800, color: colors.text, marginTop: '8px' }}>{loading ? '-' : stats?.cancelled || 0}</p>
+              </div>
+              <div style={{ background: '#FEF2F2', padding: '12px', borderRadius: '16px' }}>
+                <span className="material-symbols-outlined" style={{ fontSize: '28px', color: colors.error }}>cancel</span>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      {/* Grid Principal de Gráficos */}
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(12, 1fr)', gap: '24px' }}>
+        
+        {/* Row 1: Volume e Evolução (50/50) */}
+        <div style={{ ...premiumCardStyle, gridColumn: 'span 6', height: '320px' }}>
+          <h3 style={{ fontSize: '16px', fontWeight: 700, marginBottom: '24px', color: colors.text }}>Volume Mensal de Termos</h3>
           <div style={{ flex: 1, minHeight: 0 }}>
             {loading ? (
                <div style={{ display: 'flex', height: '100%', alignItems: 'center', justifyContent: 'center' }}>Carregando...</div>
             ) : (stats?.terms_by_month && stats.terms_by_month.length > 0) ? (
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={stats.terms_by_month} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
-                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--color-outline-variant)" />
-                  <XAxis dataKey="month" axisLine={false} tickLine={false} tick={{ fontSize: 10, fill: 'var(--color-on-surface-variant)' }} />
-                  <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 10, fill: 'var(--color-on-surface-variant)' }} />
-                  <RechartsTooltip cursor={{ fill: 'var(--color-surface-container-highest)' }} contentStyle={{ borderRadius: '8px', border: 'none', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }} />
-                  <Legend iconType="circle" wrapperStyle={{ fontSize: '10px' }} />
-                  <Bar dataKey="signed" name="Assinados" fill="var(--color-success)" radius={[4, 4, 0, 0]} />
-                  <Bar dataKey="pending" name="Pendentes" fill="var(--color-warning)" radius={[4, 4, 0, 0]} />
+                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke={colors.border} />
+                  <XAxis dataKey="month" axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: colors.textMuted }} dy={10} />
+                  <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: colors.textMuted }} />
+                  <RechartsTooltip cursor={{ fill: 'rgba(0,0,0,0.02)' }} contentStyle={{ borderRadius: '12px', border: 'none', boxShadow: '0 4px 20px rgba(0,0,0,0.08)' }} />
+                  <Legend iconType="circle" wrapperStyle={{ fontSize: '12px', paddingTop: '10px' }} />
+                  <Bar dataKey="signed" name="Assinados" fill={colors.success} radius={[6, 6, 0, 0]} maxBarSize={40} />
+                  <Bar dataKey="pending" name="Pendentes" fill={colors.warning} radius={[6, 6, 0, 0]} maxBarSize={40} />
                 </BarChart>
               </ResponsiveContainer>
             ) : (
-              <div style={{ display: 'flex', height: '100%', alignItems: 'center', justifyContent: 'center', color: 'var(--color-outline)', fontSize: '12px' }}>Sem dados</div>
+              <div style={{ display: 'flex', height: '100%', alignItems: 'center', justifyContent: 'center', color: colors.textMuted, fontSize: '14px' }}>Sem dados</div>
             )}
           </div>
         </div>
 
-        {/* Status dos Termos (Pie Chart) */}
-        <div className="card" style={{ padding: '20px', height: '260px', display: 'flex', flexDirection: 'column' }}>
-          <h3 style={{ fontSize: '14px', fontWeight: 600, marginBottom: '16px' }}>Status Geral</h3>
+        <div style={{ ...premiumCardStyle, gridColumn: 'span 6', height: '320px' }}>
+          <h3 style={{ fontSize: '16px', fontWeight: 700, marginBottom: '24px', color: colors.text }}>Evolução do Tempo Médio</h3>
+          <div style={{ flex: 1, minHeight: 0 }}>
+            {loading ? (
+               <div style={{ display: 'flex', height: '100%', alignItems: 'center', justifyContent: 'center' }}>Carregando...</div>
+            ) : (stats?.avg_time_by_month && stats.avg_time_by_month.length > 0) ? (
+              <ResponsiveContainer width="100%" height="100%">
+                <AreaChart data={stats.avg_time_by_month} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
+                  <defs>
+                    <linearGradient id="colorHours" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="5%" stopColor={colors.purple} stopOpacity={0.3}/>
+                      <stop offset="95%" stopColor={colors.purple} stopOpacity={0}/>
+                    </linearGradient>
+                  </defs>
+                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke={colors.border} />
+                  <XAxis dataKey="month" axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: colors.textMuted }} dy={10} />
+                  <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: colors.textMuted }} />
+                  <RechartsTooltip cursor={{ stroke: colors.purple, strokeWidth: 1, strokeDasharray: '4 4', fill: 'transparent' }} contentStyle={{ borderRadius: '12px', border: 'none', boxShadow: '0 4px 20px rgba(0,0,0,0.08)' }} />
+                  <Area type="monotone" dataKey="hours" name="Horas" stroke={colors.purple} strokeWidth={4} fillOpacity={1} fill="url(#colorHours)" />
+                </AreaChart>
+              </ResponsiveContainer>
+            ) : (
+              <div style={{ display: 'flex', height: '100%', alignItems: 'center', justifyContent: 'center', color: colors.textMuted, fontSize: '14px' }}>Sem dados</div>
+            )}
+          </div>
+        </div>
+
+        {/* Row 2: Status, Top Gestores */}
+        <div style={{ ...premiumCardStyle, gridColumn: 'span 4', height: '320px' }}>
+          <h3 style={{ fontSize: '16px', fontWeight: 700, marginBottom: '24px', color: colors.text }}>Distribuição de Status</h3>
           <div style={{ flex: 1, minHeight: 0 }}>
             {loading ? (
                <div style={{ display: 'flex', height: '100%', alignItems: 'center', justifyContent: 'center' }}>Carregando...</div>
@@ -131,178 +220,113 @@ export default function MetricsPage() {
                     data={stats.terms_by_status}
                     cx="50%"
                     cy="50%"
-                    innerRadius={40}
-                    outerRadius={75}
-                    paddingAngle={2}
+                    innerRadius={55}
+                    outerRadius={90}
+                    paddingAngle={3}
                     dataKey="count"
                     nameKey="status"
-                    label={{ fontSize: 10, fill: "var(--color-on-surface)", fontWeight: 600 }}
                   >
                     {stats.terms_by_status.map((entry, index) => {
-                      const colors: Record<string, string> = {
-                        'COMPLETED': 'var(--color-success)',
-                        'PENDING_SIGNATURES': 'var(--color-warning)',
-                        'PENDING_IT_SIGNATURE': 'var(--color-primary)',
-                        'DRAFT': 'var(--color-surface-container-highest)',
-                        'CANCELLED': 'var(--color-error)'
+                      const pieColors: Record<string, string> = {
+                        'COMPLETED': colors.success,
+                        'PENDING_SIGNATURES': colors.warning,
+                        'PENDING_IT_SIGNATURE': colors.info,
+                        'DRAFT': '#94A3B8',
+                        'CANCELLED': colors.error
                       };
-                      return <Cell key={`cell-${index}`} fill={colors[entry.status] || '#8884d8'} />;
+                      return <Cell key={`cell-${index}`} fill={pieColors[entry.status] || '#8884d8'} stroke="transparent" />;
                     })}
                   </Pie>
-                  <RechartsTooltip contentStyle={{ borderRadius: '8px', border: 'none', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }} />
+                  <RechartsTooltip contentStyle={{ borderRadius: '12px', border: 'none', boxShadow: '0 4px 20px rgba(0,0,0,0.08)' }} />
                 </PieChart>
               </ResponsiveContainer>
             ) : (
-              <div style={{ display: 'flex', height: '100%', alignItems: 'center', justifyContent: 'center', color: 'var(--color-outline)', fontSize: '12px' }}>Sem dados</div>
+              <div style={{ display: 'flex', height: '100%', alignItems: 'center', justifyContent: 'center', color: colors.textMuted, fontSize: '14px' }}>Sem dados</div>
             )}
           </div>
         </div>
 
-        {/* Pendências por Departamento (Pie Chart) */}
-        <div className="card" style={{ padding: '20px', height: '260px', display: 'flex', flexDirection: 'column' }}>
-          <h3 style={{ fontSize: '14px', fontWeight: 600, marginBottom: '16px' }}>Pendências por Cargo</h3>
+        <div style={{ ...premiumCardStyle, gridColumn: 'span 8', height: '320px' }}>
+          <h3 style={{ fontSize: '16px', fontWeight: 700, marginBottom: '24px', color: colors.text }}>Gargalos: Top Gestores</h3>
           <div style={{ flex: 1, minHeight: 0 }}>
             {loading ? (
                <div style={{ display: 'flex', height: '100%', alignItems: 'center', justifyContent: 'center' }}>Carregando...</div>
-            ) : (stats?.pending_by_position && stats.pending_by_position.length > 0) ? (
+            ) : (stats?.pending_by_manager && stats.pending_by_manager.length > 0) ? (
               <ResponsiveContainer width="100%" height="100%">
-                <PieChart>
-                  <Pie
-                    data={stats.pending_by_position}
-                    cx="50%"
-                    cy="50%"
-                    innerRadius={40}
-                    outerRadius={75}
-                    paddingAngle={2}
-                    dataKey="count"
-                    nameKey="position"
-                    label={{ fontSize: 10, fill: "var(--color-on-surface)", fontWeight: 600 }}
-                  >
-                    {stats.pending_by_position.map((entry, index) => (
-                      <Cell key={`cell-${index}`} fill={['#FF6B6B', '#4ECDC4', '#45B7D1', '#96CEB4', '#FFEEAD'][index % 5]} />
-                    ))}
-                  </Pie>
-                  <RechartsTooltip contentStyle={{ borderRadius: '8px', border: 'none', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }} />
-                </PieChart>
+                <BarChart data={stats.pending_by_manager} layout="vertical" margin={{ top: 0, right: 20, left: -10, bottom: 0 }}>
+                  <CartesianGrid strokeDasharray="3 3" horizontal={true} vertical={false} stroke={colors.border} />
+                  <XAxis type="number" axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: colors.textMuted }} />
+                  <YAxis dataKey="manager" type="category" width={110} axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: colors.text, fontWeight: 500 }} />
+                  <RechartsTooltip cursor={{ fill: 'rgba(0,0,0,0.02)' }} contentStyle={{ borderRadius: '12px', border: 'none', boxShadow: '0 4px 20px rgba(0,0,0,0.08)' }} />
+                  <Bar dataKey="count" name="Pendências" fill={colors.error} radius={[0, 6, 6, 0]} maxBarSize={32} />
+                </BarChart>
               </ResponsiveContainer>
             ) : (
-              <div style={{ display: 'flex', height: '100%', alignItems: 'center', justifyContent: 'center', color: 'var(--color-outline)', fontSize: '12px' }}>Sem dados</div>
+              <div style={{ display: 'flex', height: '100%', alignItems: 'center', justifyContent: 'center', color: colors.textMuted, fontSize: '14px' }}>Nenhuma pendência</div>
             )}
           </div>
         </div>
 
-        {/* Termos por Template (Bar Chart) */}
-        <div className="card" style={{ padding: '20px', height: '260px', display: 'flex', flexDirection: 'column' }}>
-          <h3 style={{ fontSize: '14px', fontWeight: 600, marginBottom: '16px' }}>Tipos de Termo</h3>
+        {/* Row 3: Tipos de Termo, Total por Cargo, Pendências por cargo */}
+        <div style={{ ...premiumCardStyle, gridColumn: 'span 4', height: '320px' }}>
+          <h3 style={{ fontSize: '16px', fontWeight: 700, marginBottom: '24px', color: colors.text }}>Tipos de Termo (Templates)</h3>
           <div style={{ flex: 1, minHeight: 0 }}>
             {loading ? (
                <div style={{ display: 'flex', height: '100%', alignItems: 'center', justifyContent: 'center' }}>Carregando...</div>
             ) : (stats?.terms_by_template && stats.terms_by_template.length > 0) ? (
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={stats.terms_by_template} layout="vertical" margin={{ top: 0, right: 10, left: -20, bottom: 0 }}>
-                  <CartesianGrid strokeDasharray="3 3" horizontal={true} vertical={false} stroke="var(--color-outline-variant)" />
-                  <XAxis type="number" axisLine={false} tickLine={false} tick={{ fontSize: 10, fill: 'var(--color-on-surface-variant)' }} />
-                  <YAxis dataKey="template" type="category" width={90} axisLine={false} tickLine={false} tick={{ fontSize: 9, fill: 'var(--color-on-surface-variant)' }} />
-                  <RechartsTooltip cursor={{ fill: 'var(--color-surface-container-highest)' }} contentStyle={{ borderRadius: '8px', border: 'none', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }} />
-                  <Bar dataKey="count" name="Quantidade" fill="var(--color-primary)" radius={[0, 4, 4, 0]} />
+                  <CartesianGrid strokeDasharray="3 3" horizontal={true} vertical={false} stroke={colors.border} />
+                  <XAxis type="number" axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: colors.textMuted }} />
+                  <YAxis dataKey="template" type="category" width={100} axisLine={false} tickLine={false} tick={{ fontSize: 10, fill: colors.textMuted }} />
+                  <RechartsTooltip cursor={{ fill: 'rgba(0,0,0,0.02)' }} contentStyle={{ borderRadius: '12px', border: 'none', boxShadow: '0 4px 20px rgba(0,0,0,0.08)' }} />
+                  <Bar dataKey="count" name="Quantidade" fill={colors.info} radius={[0, 6, 6, 0]} maxBarSize={24} />
                 </BarChart>
               </ResponsiveContainer>
             ) : (
-              <div style={{ display: 'flex', height: '100%', alignItems: 'center', justifyContent: 'center', color: 'var(--color-outline)', fontSize: '12px' }}>Sem dados</div>
+              <div style={{ display: 'flex', height: '100%', alignItems: 'center', justifyContent: 'center', color: colors.textMuted, fontSize: '14px' }}>Sem dados</div>
             )}
           </div>
         </div>
-        
-        {/* Total por Cargo (Bar Chart) */}
-        <div className="card" style={{ padding: '20px', height: '260px', display: 'flex', flexDirection: 'column' }}>
-          <h3 style={{ fontSize: '14px', fontWeight: 600, marginBottom: '16px' }}>Total por Cargo</h3>
+
+        <div style={{ ...premiumCardStyle, gridColumn: 'span 4', height: '320px' }}>
+          <h3 style={{ fontSize: '16px', fontWeight: 700, marginBottom: '24px', color: colors.text }}>Total por Cargo</h3>
           <div style={{ flex: 1, minHeight: 0 }}>
             {loading ? (
                <div style={{ display: 'flex', height: '100%', alignItems: 'center', justifyContent: 'center' }}>Carregando...</div>
             ) : (stats?.total_by_position && stats.total_by_position.length > 0) ? (
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={stats.total_by_position} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
-                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--color-outline-variant)" />
-                  <XAxis dataKey="position" axisLine={false} tickLine={false} tick={{ fontSize: 9, fill: 'var(--color-on-surface-variant)' }} />
-                  <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 10, fill: 'var(--color-on-surface-variant)' }} />
-                  <RechartsTooltip cursor={{ fill: 'var(--color-surface-container-highest)' }} contentStyle={{ borderRadius: '8px', border: 'none', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }} />
-                  <Bar dataKey="count" name="Total" fill="var(--color-secondary)" radius={[4, 4, 0, 0]} />
+                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke={colors.border} />
+                  <XAxis dataKey="position" axisLine={false} tickLine={false} tick={{ fontSize: 10, fill: colors.textMuted }} dy={10} />
+                  <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: colors.textMuted }} />
+                  <RechartsTooltip cursor={{ fill: 'rgba(0,0,0,0.02)' }} contentStyle={{ borderRadius: '12px', border: 'none', boxShadow: '0 4px 20px rgba(0,0,0,0.08)' }} />
+                  <Bar dataKey="count" name="Total" fill={colors.primary} radius={[6, 6, 0, 0]} maxBarSize={40} />
                 </BarChart>
               </ResponsiveContainer>
             ) : (
-              <div style={{ display: 'flex', height: '100%', alignItems: 'center', justifyContent: 'center', color: 'var(--color-outline)', fontSize: '12px' }}>Sem dados</div>
+              <div style={{ display: 'flex', height: '100%', alignItems: 'center', justifyContent: 'center', color: colors.textMuted, fontSize: '14px' }}>Sem dados</div>
             )}
           </div>
         </div>
         
-        {/* Cancelamentos por Mês (Bar Chart) */}
-        <div className="card" style={{ padding: '20px', height: '260px', display: 'flex', flexDirection: 'column' }}>
-          <h3 style={{ fontSize: '14px', fontWeight: 600, marginBottom: '16px' }}>Cancelamentos</h3>
+        <div style={{ ...premiumCardStyle, gridColumn: 'span 4', height: '320px' }}>
+          <h3 style={{ fontSize: '16px', fontWeight: 700, marginBottom: '24px', color: colors.text }}>Cancelamentos por Mês</h3>
           <div style={{ flex: 1, minHeight: 0 }}>
             {loading ? (
                <div style={{ display: 'flex', height: '100%', alignItems: 'center', justifyContent: 'center' }}>Carregando...</div>
             ) : (stats?.cancelled_by_month && stats.cancelled_by_month.length > 0) ? (
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={stats.cancelled_by_month} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
-                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--color-outline-variant)" />
-                  <XAxis dataKey="month" axisLine={false} tickLine={false} tick={{ fontSize: 10, fill: 'var(--color-on-surface-variant)' }} />
-                  <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 10, fill: 'var(--color-on-surface-variant)' }} />
-                  <RechartsTooltip cursor={{ fill: 'var(--color-surface-container-highest)' }} contentStyle={{ borderRadius: '8px', border: 'none', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }} />
-                  <Bar dataKey="count" name="Cancelados" fill="var(--color-error)" radius={[4, 4, 0, 0]} />
+                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke={colors.border} />
+                  <XAxis dataKey="month" axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: colors.textMuted }} dy={10} />
+                  <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: colors.textMuted }} />
+                  <RechartsTooltip cursor={{ fill: 'rgba(0,0,0,0.02)' }} contentStyle={{ borderRadius: '12px', border: 'none', boxShadow: '0 4px 20px rgba(0,0,0,0.08)' }} />
+                  <Bar dataKey="count" name="Cancelados" fill="#F43F5E" radius={[6, 6, 0, 0]} maxBarSize={40} />
                 </BarChart>
               </ResponsiveContainer>
             ) : (
-              <div style={{ display: 'flex', height: '100%', alignItems: 'center', justifyContent: 'center', color: 'var(--color-outline)', fontSize: '12px' }}>Sem dados</div>
-            )}
-          </div>
-        </div>
-
-        {/* Evolução do Tempo Médio (Line/Bar Chart) */}
-        <div className="card" style={{ padding: '20px', height: '260px', display: 'flex', flexDirection: 'column' }}>
-          <h3 style={{ fontSize: '14px', fontWeight: 600, marginBottom: '16px' }}>Evolução Tempo Médio (h)</h3>
-          <div style={{ flex: 1, minHeight: 0 }}>
-            {loading ? (
-               <div style={{ display: 'flex', height: '100%', alignItems: 'center', justifyContent: 'center' }}>Carregando...</div>
-            ) : (stats?.avg_time_by_month && stats.avg_time_by_month.length > 0) ? (
-              <ResponsiveContainer width="100%" height="100%">
-                <AreaChart data={stats.avg_time_by_month} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
-                  <defs>
-                    <linearGradient id="colorHours" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="var(--color-primary)" stopOpacity={0.8}/>
-                      <stop offset="95%" stopColor="var(--color-primary)" stopOpacity={0}/>
-                    </linearGradient>
-                  </defs>
-                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--color-outline-variant)" />
-                  <XAxis dataKey="month" axisLine={false} tickLine={false} tick={{ fontSize: 10, fill: 'var(--color-on-surface-variant)' }} />
-                  <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 10, fill: 'var(--color-on-surface-variant)' }} />
-                  <RechartsTooltip cursor={{ fill: 'var(--color-surface-container-highest)' }} contentStyle={{ borderRadius: '8px', border: 'none', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }} />
-                  <Area type="monotone" dataKey="hours" name="Horas" stroke="var(--color-primary)" strokeWidth={3} fillOpacity={1} fill="url(#colorHours)" />
-                </AreaChart>
-              </ResponsiveContainer>
-            ) : (
-              <div style={{ display: 'flex', height: '100%', alignItems: 'center', justifyContent: 'center', color: 'var(--color-outline)', fontSize: '12px' }}>Sem dados</div>
-            )}
-          </div>
-        </div>
-
-        {/* Top Gestores com Gargalos (Bar Chart) */}
-        <div className="card" style={{ padding: '20px', height: '260px', display: 'flex', flexDirection: 'column' }}>
-          <h3 style={{ fontSize: '14px', fontWeight: 600, marginBottom: '16px' }}>Top Gestores c/ Pendências</h3>
-          <div style={{ flex: 1, minHeight: 0 }}>
-            {loading ? (
-               <div style={{ display: 'flex', height: '100%', alignItems: 'center', justifyContent: 'center' }}>Carregando...</div>
-            ) : (stats?.pending_by_manager && stats.pending_by_manager.length > 0) ? (
-              <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={stats.pending_by_manager} layout="vertical" margin={{ top: 0, right: 10, left: -20, bottom: 0 }}>
-                  <CartesianGrid strokeDasharray="3 3" horizontal={true} vertical={false} stroke="var(--color-outline-variant)" />
-                  <XAxis type="number" axisLine={false} tickLine={false} tick={{ fontSize: 10, fill: 'var(--color-on-surface-variant)' }} />
-                  <YAxis dataKey="manager" type="category" width={80} axisLine={false} tickLine={false} tick={{ fontSize: 9, fill: 'var(--color-on-surface-variant)' }} />
-                  <RechartsTooltip cursor={{ fill: 'var(--color-surface-container-highest)' }} contentStyle={{ borderRadius: '8px', border: 'none', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }} />
-                  <Bar dataKey="count" name="Pendências" fill="var(--color-warning)" radius={[0, 4, 4, 0]} />
-                </BarChart>
-              </ResponsiveContainer>
-            ) : (
-              <div style={{ display: 'flex', height: '100%', alignItems: 'center', justifyContent: 'center', color: 'var(--color-outline)', fontSize: '12px' }}>Nenhuma pendência</div>
+              <div style={{ display: 'flex', height: '100%', alignItems: 'center', justifyContent: 'center', color: colors.textMuted, fontSize: '14px' }}>Sem dados</div>
             )}
           </div>
         </div>
