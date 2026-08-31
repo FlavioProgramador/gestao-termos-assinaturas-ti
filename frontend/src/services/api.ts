@@ -65,14 +65,25 @@ class ApiService {
     }
   }
 
-  async getCurrentUser(): Promise<User> {
+  async getCurrentUser(): Promise<User | null> {
     if (!this.currentUserId && typeof window !== 'undefined') {
       const stored = localStorage.getItem('sgta_user_id');
       if (stored) {
         this.setUserContext(Number(stored), 'TI_ADMIN');
       }
     }
-    return this.request<User>('/auth/users/me/');
+    if (!this.currentUserId) {
+      return null;
+    }
+    try {
+      return await this.request<User>('/auth/users/me/');
+    } catch (err) {
+      this.setUserContext(0, '');
+      if (typeof window !== 'undefined') {
+        localStorage.removeItem('sgta_user_id');
+      }
+      return null;
+    }
   }
 
   // Templates

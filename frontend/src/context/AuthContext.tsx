@@ -36,8 +36,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       if (me) {
         api.setUserContext(me.id, me.role);
       }
-    } catch (err) {
-      console.error('Error loading current user:', err);
+    } catch (_) {
       setCurrentUser(null);
     } finally {
       setLoading(false);

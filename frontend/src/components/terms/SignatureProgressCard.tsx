@@ -27,14 +27,12 @@ export const SignatureProgressCard: React.FC<SignatureProgressCardProps> = ({
 
     if (sig.signer_role === 'EMPLOYEE') {
       return (
-        currentUser.role === 'EMPLOYEE' ||
         currentUser.role === 'TI_ADMIN' ||
         currentUser.email === sig.signer_email
       );
     }
     if (sig.signer_role === 'MANAGER') {
       return (
-        currentUser.role === 'MANAGER' ||
         currentUser.role === 'TI_ADMIN' ||
         currentUser.email === sig.signer_email
       );
