@@ -53,6 +53,8 @@ class SharePointService:
     def upload_to_graph_api(term, filename: str, target_folder: str) -> dict:
         """
         Uploads PDF bytes directly to the specified categorized folder in SharePoint via Microsoft Graph API.
+        Includes pre-check if file already exists (e.g. uploaded previously but timed out on response)
+        and post-timeout verification to prevent false failure status.
         """
         token = SharePointService.get_access_token()
         site_id = SharePointService.get_site_id(token, settings.SHAREPOINT_SITE_URL)
@@ -61,28 +63,82 @@ class SharePointService:
         import urllib.parse
         folder_clean = target_folder.strip('/')
         safe_path = urllib.parse.quote(f"/{folder_clean}/{filename}")
-        upload_url = f"https://graph.microsoft.com/v1.0/sites/{site_id}/drive/root:{safe_path}:/content"
+        
+        # 1. Check if the file already exists in SharePoint (e.g. successfully uploaded in a prior timed out attempt)
+        check_url = f"https://graph.microsoft.com/v1.0/sites/{site_id}/drive/root:{safe_path}"
+        headers_get = {"Authorization": f"Bearer {token}"}
+        try:
+            check_resp = requests.get(check_url, headers=headers_get, timeout=20)
+            if check_resp.status_code == 200:
+                data = check_resp.json()
+                logger.info(f"Arquivo já encontrado no SharePoint: {safe_path}")
+                return {
+                    "file_id": data.get("id"),
+                    "file_url": data.get("webUrl"),
+                    "file_path": f"/{folder_clean}/{filename}"
+                }
+        except Exception as e:
+            logger.warning(f"Não foi possível verificar arquivo existente no SharePoint: {e}")
 
         # Read file bytes from term.document_file
         if not term.document_file:
             raise ValueError("O arquivo PDF do termo ainda não foi gerado.")
 
+        term.document_file.seek(0)
         file_bytes = term.document_file.read()
+
+        upload_url = f"https://graph.microsoft.com/v1.0/sites/{site_id}/drive/root:{safe_path}:/content"
 
         headers = {
             "Authorization": f"Bearer {token}",
             "Content-Type": "application/pdf"
         }
 
-        resp = requests.put(upload_url, headers=headers, data=file_bytes, timeout=30)
-        if resp.status_code in (200, 201):
-            data = resp.json()
-            return {
-                "file_id": data.get("id"),
-                "file_url": data.get("webUrl"),
-                "file_path": f"/{folder_clean}/{filename}"
-            }
-        raise ValueError(f"Erro ao salvar arquivo no SharePoint ({folder_clean}/{filename}): HTTP {resp.status_code} - {resp.text}")
+        try:
+            resp = requests.put(upload_url, headers=headers, data=file_bytes, timeout=60)
+            if resp.status_code in (200, 201):
+                data = resp.json()
+                return {
+                    "file_id": data.get("id"),
+                    "file_url": data.get("webUrl"),
+                    "file_path": f"/{folder_clean}/{filename}"
+                }
+            
+            # Microsoft Graph often returns HTTP 504 / 502 / 503 even though SharePoint Online finished saving the file
+            if resp.status_code in (504, 503, 502, 500):
+                import time
+                time.sleep(2)
+                try:
+                    check_resp = requests.get(check_url, headers=headers_get, timeout=20)
+                    if check_resp.status_code == 200:
+                        data = check_resp.json()
+                        logger.info(f"Arquivo recuperado após resposta HTTP {resp.status_code}: {safe_path}")
+                        return {
+                            "file_id": data.get("id"),
+                            "file_url": data.get("webUrl"),
+                            "file_path": f"/{folder_clean}/{filename}"
+                        }
+                except Exception:
+                    pass
+
+            raise ValueError(f"Erro ao salvar arquivo no SharePoint ({folder_clean}/{filename}): HTTP {resp.status_code} - {resp.text}")
+        except (requests.exceptions.Timeout, requests.exceptions.ReadTimeout):
+            logger.warning(f"Timeout ao enviar {filename} para o SharePoint. Verificando se foi gravado...")
+            import time
+            time.sleep(2)
+            try:
+                check_resp = requests.get(check_url, headers=headers_get, timeout=20)
+                if check_resp.status_code == 200:
+                    data = check_resp.json()
+                    logger.info(f"Arquivo recuperado após timeout de requisição: {safe_path}")
+                    return {
+                        "file_id": data.get("id"),
+                        "file_url": data.get("webUrl"),
+                        "file_path": f"/{folder_clean}/{filename}"
+                    }
+            except Exception:
+                pass
+            raise ValueError(f"Tempo limite esgotado ao aguardar confirmação do SharePoint. Tente novamente.")
 
     @staticmethod
     def resolve_destination_folder(term) -> str:
